@@ -1,4 +1,4 @@
-local catalog = require("src.models.catalog")
+local catalog = require("src.domain.catalog")
 
 local Media = {}
 

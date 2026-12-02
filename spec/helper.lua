@@ -32,7 +32,7 @@ end
 
 -- Esvazia o banco entre testes.
 function H.reset()
-  local db = require("database.sqlite")
+  local db = require("src.infra.db.sqlite")
   for _, t in ipairs(TABLES) do db.query("DELETE FROM " .. t) end
   db.query("DELETE FROM sqlite_sequence")
 end

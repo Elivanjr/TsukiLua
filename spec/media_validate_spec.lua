@@ -1,5 +1,5 @@
 local H = require("spec.helper")
-local Media = require("src.models.media")
+local Media = require("src.domain.media")
 
 local function base(overrides)
   local p = {

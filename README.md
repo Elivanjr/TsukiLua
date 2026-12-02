@@ -14,37 +14,44 @@ O banco SQLite é criado localmente em `data/tsukimi.db` (ou no caminho definido
 
 ## Uso
 
-Aplicar migrations (sem repetir as já aplicadas):
-
-    ./db_migrate.sh
-
-Servidor:
+Subir o servidor (aplica as migrations antes, de forma idempotente):
 
     ./server.sh
 
-Com o servidor no ar, acesse `http://localhost:8080/` (redireciona para `/library`); `/health` responde sem consultar o banco.
+Caminhos podem ser ajustados por variável de ambiente: `OPENRESTY`, `OPENRESTY_LUALIB`, `LUAJIT_BIN`, `TSUKIMI_PORT`, `TSUKIMI_DB_PATH`, `TSUKIMI_SECRET_FILE`. Com o servidor no ar, acesse `http://localhost:8080/` (redireciona para `/library`); `/health` responde sem consultar o banco.
 
 Para parar o servidor:
 
     kill "$(cat logs/nginx.pid)"
 
+Testes de caracterização (banco e segredo temporários, nada do uso real):
+
+    spec/run.sh
+
 ## Estrutura
 
-    app.lua                  aplicação Lapis e rotas
-    config.lua               configuração do Lapis (porta, modo de desenvolvimento)
-    lux.toml                 dependências Lua
-    server.sh                gera nginx.conf e sobe o servidor
-    db_migrate.sh            aplica as migrations do SQLite
-    database/
-      sqlite.lua             driver SQLite (lsqlite3)
-      local_secret.lua       leitura do segredo local de sessão
-      migrations/            migrations numeradas, em SQL puro
+Dependências de camada: `web → application → domain`; `infra` implementa o que `application` usa. `domain` não depende de nada do projeto.
+
+    app.lua                       composição: rotas Lapis
+    config.lua                    configuração do Lapis
+    lux.toml                      dependências Lua
+    server.sh                     sobe o OpenResty
+    db_migrate.sh                 aplica migrations SQLite
+    database/migrations/          migrations numeradas, em SQL puro
+    database/local_secret.lua     leitura do segredo local de sessão
     src/
-      controllers/           recebem requisições e delegam às regras
-      importers/             importação de listas XML do MyAnimeList
-      models/                conceitos e validações do domínio
-      services/              consultas SQL e regras da aplicação
-      util/                  helpers HTML/URL
-    views/                   templates Etlua
-    static/                  CSS, JS e assets locais
-    data/                    banco SQLite local
+      domain/                     regras puras: validação de obra e catálogo de códigos
+      application/                casos de uso: biblioteca, ciclos, importações, backup, tags, estatísticas
+      infra/
+        db/                       driver SQLite (lsqlite3) e repositórios (só SQL)
+        covers.lua                busca e cache de capas (AniList)
+        mal_xml.lua               parser XML do MyAnimeList
+      web/
+        controllers/              recebem requisições e chamam application
+        page.lua                  contexto comum das páginas
+        covers.lua                URL pública das capas
+        html.lua                  escape e url_encode
+    views/                        templates Etlua
+    static/                       CSS, JS e assets locais
+    spec/                         suíte de caracterização e testes de regressão
+    data/                         banco SQLite local

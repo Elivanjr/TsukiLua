@@ -1,10 +1,10 @@
-local Media = require("src.models.media")
-local service = require("src.services.media_service")
-local covers = require("src.services.cover_service")
-local html = require("src.util.html")
+local Media = require("src.domain.media")
+local service = require("src.application.library")
+local covers = require("src.infra.covers")
+local html = require("src.web.html")
 local csrf = require("lapis.csrf")
-local cycles = require("src.services.cycle_service")
-local page_context = require("src.controllers.page")
+local cycles = require("src.application.cycles")
+local page_context = require("src.web.page")
 
 local Controller = {}
 

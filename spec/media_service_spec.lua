@@ -1,7 +1,7 @@
 local H = require("spec.helper")
-local service = require("src.services.media_service")
-local Media = require("src.models.media")
-local db = require("database.sqlite")
+local service = require("src.application.library")
+local Media = require("src.domain.media")
+local db = require("src.infra.db.sqlite")
 
 local function values(overrides)
   local _, v = Media.validate(overrides)

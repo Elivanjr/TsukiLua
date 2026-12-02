@@ -1,5 +1,5 @@
 local H = require("spec.helper")
-local mal = require("src.importers.mal_xml")
+local mal = require("src.infra.mal_xml")
 
 describe("importers.mal_xml", function()
   it("lê anime com status e entidades XML", function()

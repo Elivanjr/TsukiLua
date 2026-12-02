@@ -1,7 +1,11 @@
 -- SQL usado pelas importações de MAL.
-local db = require("database.sqlite")
+local db = require("src.infra.db.sqlite")
 
 local M = {}
+
+function M.transaction(fn)
+  db.transaction(fn)
+end
 
 function M.find_by_mal_id(mal_id)
   local rows = db.query("SELECT media_id FROM external_identifier WHERE source = 'MAL' AND external_id = ? LIMIT 1", tostring(mal_id))

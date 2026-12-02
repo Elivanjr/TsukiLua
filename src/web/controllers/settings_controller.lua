@@ -1,5 +1,5 @@
 local Controller = {}
-local html = require("src.util.html")
+local html = require("src.web.html")
 local csrf = require("lapis.csrf")
 
 function Controller.index(self)

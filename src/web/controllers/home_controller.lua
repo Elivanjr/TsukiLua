@@ -1,8 +1,7 @@
-local Service = require("src.services.media_service")
-local Stats = require("src.services.stats_service")
-local covers = require("src.services.cover_service")
-local Media = require("src.models.media")
-local page_context = require("src.controllers.page")
+local library = require("src.application.library")
+local Stats = require("src.application.stats")
+local Media = require("src.domain.media")
+local page_context = require("src.web.page")
 local Controller = {}
 
 function Controller.dashboard(self)
@@ -10,8 +9,8 @@ function Controller.dashboard(self)
   self.stats, self.status_rows = Stats.summary()
   self.types = Stats.by_type()
   self.genres = Stats.by_genre(5)
-  self.recent = Service.recent(4)
-  self.in_progress = Service.in_progress(4)
+  self.recent = library.recent(4)
+  self.in_progress = library.in_progress(4)
   return page_context.render(self, "dashboard", "Dashboard", "dashboard")
 end
 

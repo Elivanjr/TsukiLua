@@ -1,10 +1,10 @@
 -- Testes de regressão dos defeitos D1, D2 e D3 (ticket T1).
 -- Cada um falhava antes da correção; agora trava o caminho corrigido.
 local H = require("spec.helper")
-local db = require("database.sqlite")
-local service = require("src.services.media_service")
-local cycles = require("src.services.cycle_service")
-local tools = require("src.controllers.tools_controller")
+local db = require("src.infra.db.sqlite")
+local service = require("src.application.library")
+local cycles = require("src.application.cycles")
+local tools = require("src.web.controllers.tools_controller")
 local cjson = require("cjson.safe")
 
 -- Lê o valor bruto do banco: service.find converte nil em "" por contrato.

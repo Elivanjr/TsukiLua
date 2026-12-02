@@ -1,8 +1,7 @@
 -- Casos de uso de importação de listas do MyAnimeList.
-local Media = require("src.models.media")
-local db = require("database.sqlite")
-local media_service = require("src.services.media_service")
-local mal_xml = require("src.importers.mal_xml")
+local Media = require("src.domain.media")
+local library = require("src.application.library")
+local mal_xml = require("src.infra.mal_xml")
 local repo = require("src.infra.db.import_repo")
 
 local M = {}
@@ -69,7 +68,7 @@ end
 -- Grava as entradas. Devolve o resumo ou nil e a mensagem de erro.
 function M.import_mal_xml(entries)
   local imported, skipped, invalid = 0, 0, 0
-  local ok, err = pcall(db.transaction, function()
+  local ok, err = pcall(repo.transaction, function()
     for _, entry in ipairs(entries) do
       local f, kind = entry.fields, entry.kind
       local title = f[kind == "ANIME" and "series_title" or "manga_title"]
@@ -95,7 +94,7 @@ function M.import_mal_xml(entries)
           comments_markdown = merge_comments(f.my_comments, f.my_tags),
         })
         if valid then
-          local id = media_service.create(values)
+          local id = library.create(values)
           if started_at or finished_at or watched > 0 then
             repo.add_cycle(id, status, watched, started_at, finished_at)
           end
@@ -131,7 +130,7 @@ function M.import_mal_json(data)
     genres_text = table.concat(genres, ", "),
   })
   if not valid then return nil, errors end
-  return media_service.create(values)
+  return library.create(values)
 end
 
 return M

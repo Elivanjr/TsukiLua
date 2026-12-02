@@ -1,4 +1,4 @@
-local db = require("database.sqlite")
+local db = require("src.infra.db.sqlite")
 
 local M = {}
 

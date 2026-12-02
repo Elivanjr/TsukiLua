@@ -1,8 +1,9 @@
 -- Contexto comum das páginas HTML: campos que os templates Etlua leem.
 local csrf = require("lapis.csrf")
-local covers = require("src.services.cover_service")
-local Media = require("src.models.media")
-local html = require("src.util.html")
+local cjson = require("cjson.safe")
+local covers = require("src.web.covers")
+local Media = require("src.domain.media")
+local html = require("src.web.html")
 
 local M = {}
 
@@ -17,7 +18,7 @@ function M.render(self, name, title, nav)
   self.units, self.unit_options = Media.units, Media.unit_options
   self.statuses, self.status_options = Media.statuses, Media.status_options
   self.priorities, self.priority_options = Media.priorities, Media.priority_options
-  self.subtypes, self.subtypes_json = Media.subtypes, require("cjson.safe").encode(Media.subtypes)
+  self.subtypes, self.subtypes_json = Media.subtypes, cjson.encode(Media.subtypes)
   return { render = "pages." .. name, layout = "layouts.app" }
 end
 

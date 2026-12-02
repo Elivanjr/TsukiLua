@@ -338,7 +338,7 @@ local function fetch_cover(kind, media_id, by_anilist)
   return result_path, result_mime
 end
 
-local function parse_positive_int(value)
+local function positive_id(value)
   local num = tonumber(value)
   if not num or num <= 0 or num ~= math.floor(num) then return nil end
   return num
@@ -346,34 +346,18 @@ end
 
 function Service.get_cover(media_type, mal_id)
   local kind = type(media_type) == "string" and media_type:upper() or ""
-  local id = parse_positive_int(mal_id)
+  local id = positive_id(mal_id)
   if not Service.KINDS[kind] or not id then return nil end
   return fetch_cover(kind, id, false)
 end
 
 function Service.get_cover_by_anilist(media_type, anilist_id)
   local kind = type(media_type) == "string" and media_type:upper() or ""
-  local id = parse_positive_int(anilist_id)
+  local id = positive_id(anilist_id)
   if not Service.KINDS[kind] or not id then return nil end
   return fetch_cover(kind, id, true)
 end
 
-function Service.cover_url(item)
-  if type(item) ~= "table" then return nil end
-  if type(item.cover_path) == "string" and item.cover_path ~= "" then
-    return item.cover_path
-  end
-  local kind = type(item.media_type) == "string" and Service.KINDS[item.media_type] and item.media_type:lower()
-  if not kind then return nil end
-  local mal_id = parse_positive_int(item.external_mal)
-  if mal_id then
-    return "/covers/" .. kind .. "/" .. tostring(mal_id)
-  end
-  local anilist_id = parse_positive_int(item.external_anilist)
-  if anilist_id then
-    return "/covers/anilist/" .. kind .. "/" .. tostring(anilist_id)
-  end
-  return nil
-end
+Service.positive_id = positive_id
 
 return Service

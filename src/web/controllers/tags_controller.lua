@@ -1,4 +1,4 @@
-local html = require("src.util.html")
+local html = require("src.web.html")
 local csrf = require("lapis.csrf")
 local tags = require("src.application.tags")
 local Controller = {}

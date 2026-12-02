@@ -1,7 +1,7 @@
 local H = require("spec.helper")
-local service = require("src.services.media_service")
-local cycles = require("src.services.cycle_service")
-local Media = require("src.models.media")
+local service = require("src.application.library")
+local cycles = require("src.application.cycles")
+local Media = require("src.domain.media")
 
 local function create()
   local _, v = Media.validate({ title = "Obra", media_type = "ANIME", progress_unit = "EPISODE", library_status = "PLANNED", priority = "NORMAL" })

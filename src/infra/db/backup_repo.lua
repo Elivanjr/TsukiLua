@@ -1,7 +1,11 @@
 -- SQL do backup JSON. Ordem de tabelas e colunas é parte do formato do arquivo.
-local db = require("database.sqlite")
+local db = require("src.infra.db.sqlite")
 
 local M = {}
+
+function M.transaction(fn)
+  db.transaction(fn)
+end
 
 M.TABLES = { "media", "consumption_cycle", "external_identifier", "media_genre", "tag", "media_tag" }
 
