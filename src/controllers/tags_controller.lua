@@ -1,6 +1,6 @@
-local db = require("database.sqlite")
 local html = require("src.util.html")
 local csrf = require("lapis.csrf")
+local tags = require("src.application.tags")
 local Controller = {}
 
 function Controller.index(self)
@@ -8,7 +8,7 @@ function Controller.index(self)
   self.nav_page = "tags"
   self.escape, self.url_encode = html.escape, html.url_encode
   self.csrf_token = csrf.generate_token(self)
-  self.tags = db.query("SELECT t.id, t.name, COUNT(mt.media_id) total FROM tag t LEFT JOIN media_tag mt ON mt.tag_id=t.id GROUP BY t.id, t.name ORDER BY t.name")
+  self.tags = tags.list()
   return { render = "pages.tags", layout = "layouts.app" }
 end
 
