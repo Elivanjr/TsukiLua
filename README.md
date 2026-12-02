@@ -2,15 +2,26 @@
 
 Catálogo pessoal local de mídias. Uma instalação, um usuário, dados no próprio computador.
 
-Stack: Lua (LuaJIT), Turbo (servidor HTTP), Etlua (templates), SQLite (`lsqlite3`). Dependências gerenciadas pelo Lux (`lx`). Sem OpenResty.
+Stack: Lua (LuaJIT), Turbo (servidor HTTP), Etlua (templates), SQLite (`lsqlite3`). Dependências via LuaRocks, declaradas no rockspec. Sem OpenResty, sem Lux.
 
 ## Preparação
 
-Dependências Lua (árvore LuaJIT):
+Pré-requisitos no Arch/CachyOS:
 
-    lx --lua-version jit sync
+    sudo pacman -S --needed luajit luarocks sqlite gcc curl
 
-O banco SQLite é criado localmente em `data/tsukimi.db` (ou no caminho definido em `TSUKIMI_DB_PATH`). 
+Depois, uma vez:
+
+    ./setup.sh
+
+O `setup.sh` instala as dependências do `tsukimi-0.1.0-1.rockspec` em `./lua_modules` (módulos C compilados contra os headers do LuaJIT) e o `busted` para os testes. Se o Turbo ainda não estiver no sistema, ele mostra o comando para instalar uma vez, como root:
+
+    sudo luarocks --lua-version=5.1 install turbo
+
+O Turbo fica fora do `lua_modules` porque o Makefile dele sempre instala em `/usr/local`, ignorando `--tree`.
+
+Para o banco, `data/tsukimi.db` é criado no primeiro `./server.sh` (ou em `TSUKIMI_DB_PATH`).
+
 ## Uso
 
 Subir o servidor (aplica as migrations antes, de forma idempotente):
@@ -34,7 +45,8 @@ Testes:
 Dependências de camada: `web → application → domain`; `infra` implementa o que `application` usa. `domain` não depende de nada do projeto.
 
     main.lua                      ponto de entrada: sobe o Turbo
-    lux.toml                      dependências Lua
+    tsukimi-0.1.0-1.rockspec      dependências (LuaRocks)
+    setup.sh                      instala dependências em ./lua_modules
     server.sh                     aplica migrations e sobe main.lua
     db_migrate.sh                 aplica migrations SQLite
     database/migrations/          migrations numeradas, em SQL puro

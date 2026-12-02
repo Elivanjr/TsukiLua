@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # server.sh: sobe o Tsukimi com Turbo (sem OpenResty).
-#   1. confere dependências (LuaJIT, Turbo, lsqlite3, sqlite3)
+#   1. confere dependências (LuaJIT, Turbo, lsqlite3, sqlite3) e carrega ./lua_modules
 #   2. aplica as migrations SQLite (idempotente, via db_migrate.sh)
 #   3. para a instância anterior, se houver
 #   4. sobe main.lua em segundo plano e confere /health
@@ -10,7 +10,7 @@
 #   TSUKIMI_PORT        porta local                       (padrão: 8080)
 #   TSUKIMI_BIND        endereço de escuta                (padrão: 127.0.0.1)
 #   TSUKIMI_DB_PATH     arquivo SQLite                    (padrão: data/tsukimi.db)
-#   LUA_PATH/LUA_CPATH  caminhos Lua; se o Lux estiver instalado, eles são lidos dele
+#   LUA_PATH/LUA_CPATH  caminhos Lua; ./lua_modules é lido com `luarocks path`
 set -uo pipefail
 
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -33,16 +33,20 @@ LUAJIT_BIN="${LUAJIT_BIN:-$(command -v luajit 2>/dev/null || true)}"
 [[ -n $LUAJIT_BIN && -x $LUAJIT_BIN ]] || die "luajit não encontrado no PATH (defina LUAJIT_BIN)"
 ok "luajit: $LUAJIT_BIN"
 
-if command -v lx >/dev/null 2>&1; then
-  eval "$(lx --lua-version jit path 2>/dev/null | grep -E '^export LUA_(C)?PATH=')" || true
-  ok "caminhos do Lux carregados"
+# Caminhos: dependências do projeto em ./lua_modules (criadas por ./setup.sh).
+if [[ -d lua_modules ]] && command -v luarocks >/dev/null 2>&1; then
+  eval "$(luarocks --lua-version=5.1 --tree=lua_modules path 2>/dev/null)" || true
+  ok "caminhos de ./lua_modules carregados"
 else
-  warn "lx não encontrado; usando LUA_PATH/LUA_CPATH do ambiente"
+  warn "./lua_modules não existe; rode ./setup.sh"
 fi
 
-"$LUAJIT_BIN" -e 'assert(require("turbo")); assert(require("lsqlite3")); assert(require("etlua"))' >/dev/null 2>&1 \
-  || die "Turbo, lsqlite3 ou etlua não carregam; rode: lx --lua-version jit sync"
-ok "turbo, lsqlite3 e etlua carregam"
+if ! "$LUAJIT_BIN" -e 'assert(require("turbo"))' >/dev/null 2>&1; then
+  die "Turbo não encontrado. Instale uma vez: sudo luarocks --lua-version=5.1 install turbo"
+fi
+"$LUAJIT_BIN" -e 'assert(require("lsqlite3")); assert(require("etlua")); assert(require("cjson.safe")); assert(require("socket"))' >/dev/null 2>&1 \
+  || die "dependências ausentes; rode ./setup.sh"
+ok "turbo, lsqlite3, etlua, cjson e luasocket carregam"
 
 command -v sqlite3 >/dev/null 2>&1 || die "sqlite3 não encontrado no PATH (necessário para db_migrate.sh)"
 ok "sqlite3 disponível"

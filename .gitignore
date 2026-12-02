@@ -2,3 +2,5 @@ logs/
 nginx.conf
 data/*.db
 static/covers/cache/
+lua_modules/
+.luarocks/

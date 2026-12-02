@@ -4,6 +4,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 PORT="${E2E_PORT:-18181}"
+if [[ -d lua_modules ]]; then
+  eval "$(luarocks --lua-version=5.1 --tree=lua_modules path 2>/dev/null)" || true
+fi
 DB="/tmp/tsukimi_e2e_test.db"
 JAR="$(mktemp)"
 LOG="$(mktemp)"
@@ -19,7 +22,7 @@ for _ in $(seq 1 20); do
   if ! kill -0 "$PID" 2>/dev/null; then
     echo "FALHA: o servidor não subiu. Saída do processo:"
     sed 's/^/  /' "$LOG"
-    echo "Dica: rode 'lx --lua-version jit sync' ou exporte LUA_PATH/LUA_CPATH."
+    echo "Dica: rode ./setup.sh (dependências) e confira o Turbo (sudo luarocks --lua-version=5.1 install turbo)."
     exit 1
   fi
   sleep 0.3
