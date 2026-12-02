@@ -42,7 +42,7 @@ else
 fi
 
 if ! "$LUAJIT_BIN" -e 'assert(require("turbo"))' >/dev/null 2>&1; then
-  die "Turbo não encontrado. Instale uma vez: sudo luarocks --lua-version=5.1 install turbo"
+  die "Turbo não encontrado. Instale uma vez: ./scripts/install-turbo.sh"
 fi
 "$LUAJIT_BIN" -e 'assert(require("lsqlite3")); assert(require("etlua")); assert(require("cjson.safe")); assert(require("socket"))' >/dev/null 2>&1 \
   || die "dependências ausentes; rode ./setup.sh"

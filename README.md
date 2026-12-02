@@ -14,11 +14,13 @@ Depois, uma vez:
 
     ./setup.sh
 
-O `setup.sh` instala as dependências do `tsukimi-0.1.0-1.rockspec` em `./lua_modules` (módulos C compilados contra os headers do LuaJIT) e o `busted` para os testes. Se o Turbo ainda não estiver no sistema, ele mostra o comando para instalar uma vez, como root:
+O `setup.sh` instala as dependências do `tsukimi-0.1.0-1.rockspec` em `./lua_modules` (módulos C compilados contra os headers do LuaJIT) e o `busted` para os testes. Se o Turbo ainda não estiver no sistema, ele mostra o comando para instalar uma vez (veja abaixo).
 
-    sudo luarocks --lua-version=5.1 install turbo
+O Turbo fica fora do `lua_modules` porque o Makefile dele sempre instala em `/usr/local`, ignorando `--tree`. Instale uma vez com:
 
-O Turbo fica fora do `lua_modules` porque o Makefile dele sempre instala em `/usr/local`, ignorando `--tree`.
+    ./scripts/install-turbo.sh
+
+O script baixa o fonte 2.1.5 e aplica um alias de compatibilidade com OpenSSL 3.x recente (`ASN1_STRING_data` e `SSL_get_peer_certificate` saíram dos headers). Sem isso, `luarocks install turbo` falha com GCC 14+.
 
 Para o banco, `data/tsukimi.db` é criado no primeiro `./server.sh` (ou em `TSUKIMI_DB_PATH`).
 

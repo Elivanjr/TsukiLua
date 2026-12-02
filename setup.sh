@@ -5,7 +5,7 @@
 #   - confere o Turbo, que é de sistema (ver nota abaixo)
 #
 # Pré-requisitos (Arch/CachyOS):
-#   sudo pacman -S --needed luajit luarocks sqlite gcc curl
+#   sudo pacman -S --needed luajit luarocks sqlite gcc curl unzip python
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -43,8 +43,9 @@ say "4. Turbo (instalação de sistema)"
 if luajit -e 'assert(require("turbo"))' >/dev/null 2>&1; then
   ok "turbo encontrado no sistema"
 else
-  echo "  [AÇÃO]  O Turbo não está instalado. Rode uma vez, como root:"
-  echo "            sudo luarocks --lua-version=5.1 install turbo"
+  echo "  [AÇÃO]  O Turbo não está instalado. Rode uma vez:"
+  echo "            ./scripts/install-turbo.sh"
+  echo "          (o rock oficial falha com OpenSSL 3.x recente e GCC 14+; o script aplica a correção)"
   echo "          Depois rode ./setup.sh de novo ou ./server.sh."
   exit 1
 fi
