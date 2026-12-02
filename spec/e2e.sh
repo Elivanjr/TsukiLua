@@ -14,7 +14,16 @@ PID=$!
 trap 'kill $PID 2>/dev/null; rm -f "$JAR" "$DB"' EXIT
 
 B="http://127.0.0.1:$PORT"
-for _ in $(seq 1 20); do curl -fs "$B/health" >/dev/null 2>&1 && break; sleep 0.3; done
+for _ in $(seq 1 20); do
+  curl -fs "$B/health" >/dev/null 2>&1 && break
+  if ! kill -0 "$PID" 2>/dev/null; then
+    echo "FALHA: o servidor não subiu. Saída do processo:"
+    sed 's/^/  /' "$LOG"
+    echo "Dica: rode 'lx --lua-version jit sync' ou exporte LUA_PATH/LUA_CPATH."
+    exit 1
+  fi
+  sleep 0.3
+done
 
 pass=0; failed=0
 check() { # nome, esperado, obtido

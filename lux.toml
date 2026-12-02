@@ -20,7 +20,6 @@ lpeg = "*"
 lsqlite3 = "*"
 lua-cjson = "*"
 luasocket = "*"
-luaossl = "*"
 date = "*"
 loadkit = "*"
 argparse = "*"
@@ -31,8 +30,3 @@ args = [ "main.lua" ]
 
 [build]
 type = "builtin"
-
-[variables]
-CRYPTO_LIBDIR = "/usr/lib"
-OPENSSL_LIBDIR = "/usr/lib"
-OPENSSL_INCDIR = "/usr/include"

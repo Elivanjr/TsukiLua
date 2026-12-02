@@ -26,6 +26,7 @@ Para parar o servidor:
 Testes:
 
     spec/run.sh     unitários e de caracterização (banco temporário, nada do uso real)
+                    precisa do busted: luarocks install busted
     spec/e2e.sh    ponta a ponta: sobe o servidor e percorre o fluxo com curl
 
 ## Estrutura

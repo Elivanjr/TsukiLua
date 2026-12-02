@@ -1,15 +1,16 @@
 -- CSRF por dupla submissão. Um token aleatório vai num cookie HttpOnly (SameSite=Lax)
 -- e o mesmo valor vai num campo oculto do formulário. Um POST só passa se os dois
 -- forem iguais: sites externos não leem o cookie nem o formulário.
-local openssl_rand = require("openssl.rand")
-
 local M = {}
 
 M.COOKIE = "tsukimi_token"
 M.COOKIE_MAX_AGE = 30 * 24 * 3600
 
+-- 32 bytes aleatórios do sistema, em hexadecimal. Sem dependência C.
 local function new_key()
-  local bytes = openssl_rand.bytes(32)
+  local file = assert(io.open("/dev/urandom", "rb"))
+  local bytes = file:read(32)
+  file:close()
   return (bytes:gsub(".", function(c) return string.format("%02x", c:byte()) end))
 end
 
