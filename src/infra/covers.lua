@@ -1,21 +1,13 @@
--- Capas de obras pela AniList, com cache em disco.
--- Portado de TsukimiPy-v6 (src/tsukimipy/covers.py).
+-- Infra: capas de obras pela AniList, com cache em disco.
 --
--- A AniList aceita busca direta pelo ID do MAL (`Media(idMal:)`) e pelo ID da
--- própria AniList (`Media(id:)`). Cada obra é consultada no máximo uma vez:
--- a imagem fica em `static/covers/cache/`, "não encontrada" vira `.miss` (30d)
--- e falhas transitórias viram `.err` (10 min).
-
+-- Roda num único processo Turbo (um ioloop). As buscas são síncronas e
+-- sequenciais: uma obra por vez, sem disputa. O limite de intervalo entre
+-- chamadas à AniList fica em MIN_INTERVAL.
+--
+-- Cada obra é consultada no máximo uma vez: a imagem fica em `static/covers/cache/`,
+-- "não encontrada" vira `.miss` (30d) e falhas transitórias viram `.err` (10 min).
 local cjson = require("cjson.safe")
-
-local shell
-local semaphore
-if ngx then
-  local ok_shell, mod_shell = pcall(require, "resty.shell")
-  if ok_shell then shell = mod_shell end
-  local ok_sema, mod_sema = pcall(require, "ngx.semaphore")
-  if ok_sema then semaphore = mod_sema end
-end
+local socket = require("socket")
 
 local Service = {}
 
@@ -29,7 +21,7 @@ local MISS_TTL = 30 * 24 * 3600
 local ERROR_TTL = 600
 local MAX_BYTES = 5 * 1024 * 1024
 local TIMEOUT = 10
-local USER_AGENT = os.getenv("TSUKIMI_USER_AGENT") or "Tsukimi/0.1 (personal catalog; openresty)"
+local USER_AGENT = os.getenv("TSUKIMI_USER_AGENT") or "Tsukimi/0.1 (personal catalog; turbo)"
 
 local EXT_ORDER = { ".jpg", ".png", ".webp" }
 local EXT_BY_TYPE = {
@@ -45,13 +37,17 @@ local MIME_BY_EXT = {
 }
 
 local next_slot = 0
-local in_flight = {}
 local ensured_dirs = {}
 local seq = 0
 
+-- Citação segura para uma linha de shell (POSIX).
+local function quote(value)
+  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
 local function cache_dir()
   local dir = os.getenv("TSUKIMI_COVER_CACHE")
-  if dir and dir ~= "" then return dir:gsub("/+$", "") end
+  if dir and dir ~= "" then return (dir:gsub("/+$", "")) end
   return "static/covers/cache"
 end
 
@@ -85,12 +81,7 @@ end
 
 local function ensure_dir(dir)
   if ensured_dirs[dir] then return true end
-  local ok
-  if shell then
-    ok = shell.run({ "mkdir", "-p", dir }, nil, 2000, 4096)
-  else
-    ok = os.execute("mkdir -p " .. string.format("%q", dir)) == 0
-  end
+  local ok = os.execute("mkdir -p " .. quote(dir)) == 0
   if ok then ensured_dirs[dir] = true end
   return ok
 end
@@ -112,30 +103,36 @@ local function marker_fresh(path, ttl)
 end
 
 local function throttle()
-  local now = ngx and ngx.now and ngx.now() or os.time()
+  local now = socket.gettime()
   local scheduled = math.max(now, next_slot)
   next_slot = scheduled + MIN_INTERVAL
   local wait = scheduled - now
-  if wait > 0 and ngx and ngx.sleep then
-    ngx.sleep(wait)
-  end
+  if wait > 0 then socket.sleep(wait) end
 end
 
 local function log_warn(message)
-  if ngx and ngx.log then
-    ngx.log(ngx.WARN, message)
-  end
+  io.stderr:write("[covers] " .. message .. "\n")
 end
 
-local function run_curl(args, stdin_data, max_size)
-  if not shell then
-    return nil, "resty.shell indisponível fora do OpenResty"
+-- Executa curl e devolve a saída padrão. Corpo (se houver) vai por arquivo temporário.
+local function run_curl(args, body)
+  local parts = { "curl" }
+  for _, arg in ipairs(args) do parts[#parts + 1] = quote(arg) end
+  local tmp
+  if body then
+    tmp = os.tmpname()
+    local file = assert(io.open(tmp, "wb"))
+    file:write(body)
+    file:close()
+    parts[#parts + 1] = "--data-binary"
+    parts[#parts + 1] = quote("@" .. tmp)
   end
-  local ok, stdout, stderr, reason, status = shell.run(args, stdin_data, (TIMEOUT + 2) * 1000, max_size or (1024 * 1024))
-  if not ok then
-    return nil, tostring(reason or status or stderr or "falha ao executar curl")
-  end
-  return stdout or "", nil
+  local pipe = io.popen(table.concat(parts, " ") .. " 2>/dev/null", "r")
+  local output = pipe and pipe:read("*a")
+  if pipe then pipe:close() end
+  if tmp then os.remove(tmp) end
+  if output == nil or output == "" then return nil, "curl sem resposta" end
+  return output
 end
 
 local function lookup_anilist(kind, media_id, by_anilist)
@@ -148,15 +145,14 @@ local function lookup_anilist(kind, media_id, by_anilist)
   throttle()
 
   local stdout, err = run_curl({
-    "curl", "-sS", "-L",
+    "-sS", "-L",
     "--max-time", tostring(TIMEOUT),
     "-H", "Content-Type: application/json",
     "-H", "Accept: application/json",
     "-A", USER_AGENT,
     "-w", "\n%{http_code}",
-    "--data-binary", "@-",
     endpoint(),
-  }, body, 1024 * 1024)
+  }, body)
 
   if not stdout then
     return nil, true, "falha de rede: " .. tostring(err)
@@ -204,7 +200,7 @@ end
 
 local function download_image(url, tmp_path)
   local stdout, err = run_curl({
-    "curl", "-sS", "-L",
+    "-sS", "-L",
     "--max-time", tostring(TIMEOUT),
     "--max-filesize", tostring(MAX_BYTES),
     "-H", "Accept: image/*",
@@ -212,7 +208,7 @@ local function download_image(url, tmp_path)
     "-o", tmp_path,
     "-w", "%{http_code}\n%{content_type}\n%{size_download}",
     url,
-  }, nil, 64 * 1024)
+  })
 
   if not stdout then
     os.remove(tmp_path)
@@ -259,83 +255,46 @@ local function fetch_cover(kind, media_id, by_anilist)
   local err_path = stem .. ".err"
   if marker_fresh(err_path, ERROR_TTL) then return nil end
 
-  if ngx and semaphore then
-    local existing = in_flight[stem]
-    if existing then
-      existing.waiters = existing.waiters + 1
-      existing.sem:wait(30)
-      return find_cached(stem)
-    end
-    local sem = semaphore.new(0)
-    if sem then
-      in_flight[stem] = { sem = sem, waiters = 0 }
-    end
-  end
-
-  local result_path, result_mime
-  local ok, run_err = pcall(function()
-    local cached_again, mime_again = find_cached(stem)
-    if cached_again then
-      result_path, result_mime = cached_again, mime_again
-      return
-    end
-
-    local url, transient, err_msg = lookup_anilist(kind, media_id, by_anilist)
-    if transient then
-      log_warn(string.format("capa %s %d não baixada agora: %s (nova tentativa em 10 min)", prefix, media_id, tostring(err_msg)))
-      ensure_dir(dir)
-      write_marker(err_path)
-      return
-    end
-    if not url then
-      ensure_dir(dir)
-      write_marker(miss_path)
-      return
-    end
-
+  local url, transient, err_msg = lookup_anilist(kind, media_id, by_anilist)
+  if transient then
+    log_warn(string.format("capa %s %d não baixada agora: %s (nova tentativa em 10 min)", prefix, media_id, tostring(err_msg)))
     ensure_dir(dir)
-    seq = seq + 1
-    local pid = (ngx and ngx.worker and ngx.worker.pid and ngx.worker.pid()) or 0
-    local tmp_path = string.format("%s/.part-%d-%d", dir, pid, seq)
-
-    local ext, dl_transient, dl_err = download_image(url, tmp_path)
-    if dl_transient then
-      log_warn(string.format("capa %s %d não baixada agora: %s (nova tentativa em 10 min)", prefix, media_id, tostring(dl_err)))
-      write_marker(err_path)
-      return
-    end
-    if not ext then
-      write_marker(miss_path)
-      return
-    end
-
-    local target = stem .. ext
-    local renamed, rename_err = os.rename(tmp_path, target)
-    if not renamed then
-      os.remove(tmp_path)
-      log_warn("falha ao salvar capa em " .. target .. ": " .. tostring(rename_err))
-      write_marker(err_path)
-      return
-    end
-
-    os.remove(miss_path)
-    os.remove(err_path)
-    result_path, result_mime = target, MIME_BY_EXT[ext]
-  end)
-
-  local entry = in_flight[stem]
-  if entry then
-    in_flight[stem] = nil
-    if entry.waiters > 0 then
-      entry.sem:post(entry.waiters)
-    end
-  end
-
-  if not ok then
-    log_warn("erro inesperado ao buscar capa: " .. tostring(run_err))
+    write_marker(err_path)
     return nil
   end
-  return result_path, result_mime
+  if not url then
+    ensure_dir(dir)
+    write_marker(miss_path)
+    return nil
+  end
+
+  ensure_dir(dir)
+  seq = seq + 1
+  local tmp_path = string.format("%s/.part-%d", dir, seq)
+
+  local ext, dl_transient, dl_err = download_image(url, tmp_path)
+  if dl_transient then
+    log_warn(string.format("capa %s %d não baixada agora: %s (nova tentativa em 10 min)", prefix, media_id, tostring(dl_err)))
+    write_marker(err_path)
+    return nil
+  end
+  if not ext then
+    write_marker(miss_path)
+    return nil
+  end
+
+  local target = stem .. ext
+  local renamed, rename_err = os.rename(tmp_path, target)
+  if not renamed then
+    os.remove(tmp_path)
+    log_warn("falha ao salvar capa em " .. target .. ": " .. tostring(rename_err))
+    write_marker(err_path)
+    return nil
+  end
+
+  os.remove(miss_path)
+  os.remove(err_path)
+  return target, MIME_BY_EXT[ext]
 end
 
 local function positive_id(value)

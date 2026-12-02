@@ -2,7 +2,7 @@ local Media = require("src.domain.media")
 local service = require("src.application.library")
 local covers = require("src.infra.covers")
 local html = require("src.web.html")
-local csrf = require("lapis.csrf")
+local csrf = require("src.web.csrf")
 local cycles = require("src.application.cycles")
 local page_context = require("src.web.page")
 

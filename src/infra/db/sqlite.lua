@@ -4,8 +4,8 @@
 --                          escrita devolve { insert_id = ..., affected_rows = ... }
 --   db.NULL             -> NULL explícito em um parâmetro
 --
--- Conexão: uma por requisição (ngx.ctx), para que BEGIN/COMMIT feitos em várias
--- chamadas usem a mesma conexão. Sem ngx (testes, CLI), fica em cache do módulo.
+-- Conexão: uma por processo. O Turbo roda em um único ioloop, então BEGIN/COMMIT
+-- feitos em várias chamadas seguem na mesma conexão sem disputa.
 
 local sqlite3 = require("lsqlite3")
 
@@ -13,7 +13,6 @@ local M = {}
 
 M.NULL = setmetatable({}, { __tostring = function() return "NULL" end })
 
-local ngx_null = ngx and ngx.null
 local module_conn
 
 local function db_path()
@@ -21,9 +20,7 @@ local function db_path()
 end
 
 local function connect()
-  local ctx = ngx and ngx.ctx
-  local existing = ctx and ctx.tsukimi_db or module_conn
-  if existing then return existing end
+  if module_conn then return module_conn end
 
   local path = db_path()
   local db, err = sqlite3.open(path)
@@ -31,12 +28,12 @@ local function connect()
   db:busy_timeout(5000)
   assert(db:exec("PRAGMA foreign_keys = ON;") == sqlite3.OK, db:errmsg())
 
-  if ctx then ctx.tsukimi_db = db else module_conn = db end
+  module_conn = db
   return db
 end
 
 local function is_null(value)
-  return value == nil or value == M.NULL or (ngx_null ~= nil and value == ngx_null)
+  return value == nil or value == M.NULL
 end
 
 local function bind_all(stmt, args, count)
@@ -86,7 +83,7 @@ function M.query(sql, ...)
         -- Algumas builds do lsqlite3 expõem SQL NULL como uma tabela-sentinela.
         -- A aplicação espera o mesmo contrato do backend anterior: NULL como nil.
         for key, value in pairs(row) do
-          if type(value) == "table" or (ngx_null ~= nil and value == ngx_null) then
+          if type(value) == "table" then
             row[key] = nil
           end
         end

@@ -1,5 +1,5 @@
 -- Contexto comum das páginas HTML: campos que os templates Etlua leem.
-local csrf = require("lapis.csrf")
+local csrf = require("src.web.csrf")
 local cjson = require("cjson.safe")
 local covers = require("src.web.covers")
 local Media = require("src.domain.media")

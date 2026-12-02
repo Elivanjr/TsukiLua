@@ -1,4 +1,4 @@
-local csrf = require("lapis.csrf")
+local csrf = require("src.web.csrf")
 local cjson = require("cjson.safe")
 local backup = require("src.application.backup")
 local imports = require("src.application.imports")

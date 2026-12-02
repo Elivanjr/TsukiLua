@@ -1,6 +1,6 @@
 local Controller = {}
 local html = require("src.web.html")
-local csrf = require("lapis.csrf")
+local csrf = require("src.web.csrf")
 
 function Controller.index(self)
   self.page_title = "Configurações"

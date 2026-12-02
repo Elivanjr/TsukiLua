@@ -10,12 +10,12 @@ license = "MIT"
 
 [dependencies]
 # diretas
-lapis = "~> 1"
+turbo = "~> 2"
 etlua = "~> 1"
 ansicolors = "~> 1"
 # Dependências transitivas declaradas para a árvore LuaJIT não depender de resolução implícita.
-# lsqlite3: driver SQLite usado em database/sqlite.lua.
-# pgmoon é usado pelo backend PostgreSQL opcional do Lapis; não é usado aqui.
+# lsqlite3: driver SQLite usado em src/infra/db/sqlite.lua.
+# pgmoon: era do backend PostgreSQL do Lapis, removido; candidato a sair após probe (R6).
 lpeg = "*"
 lsqlite3 = "*"
 lua-cjson = "*"
@@ -27,7 +27,7 @@ argparse = "*"
 pgmoon = "*"
 
 [run]
-args = [ "app.lua" ]
+args = [ "main.lua" ]
 
 [build]
 type = "builtin"

@@ -6,11 +6,6 @@ package.path = "./?.lua;./?/init.lua;" .. package.path
 local path = os.getenv("TSUKIMI_DB_PATH")
 assert(path and path:find("test"), "defina TSUKIMI_DB_PATH com um caminho de teste")
 
-require("lapis.config")("development", {
-  secret = string.rep("s", 64),
-  session_name = "tsukimi_test",
-})
-
 local sqlite3 = require("lsqlite3")
 local H = {}
 
@@ -37,9 +32,9 @@ function H.reset()
   db.query("DELETE FROM sqlite_sequence")
 end
 
--- Requisição fake com token CSRF válido (mesmo mecanismo do lapis.csrf).
+-- Requisição fake com token CSRF válido (mesma regra de src/web/csrf.lua).
 function H.request(params)
-  local csrf = require("lapis.csrf")
+  local csrf = require("src.web.csrf")
   local req = { cookies = {}, params = params or {} }
   req.params.csrf_token = csrf.generate_token(req)
   return req

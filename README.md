@@ -2,7 +2,7 @@
 
 Catálogo pessoal local de mídias. Uma instalação, um usuário, dados no próprio computador.
 
-Stack: Lua, LuaJIT, Lapis, OpenResty, Etlua, SQLite (`lsqlite3`). Dependências gerenciadas pelo Lux (`lx`).
+Stack: Lua (LuaJIT), Turbo (servidor HTTP), Etlua (templates), SQLite (`lsqlite3`). Dependências gerenciadas pelo Lux (`lx`). Sem OpenResty.
 
 ## Preparação
 
@@ -10,32 +10,31 @@ Dependências Lua (árvore LuaJIT):
 
     lx --lua-version jit sync
 
-O banco SQLite é criado localmente em `data/tsukimi.db` (ou no caminho definido em `TSUKIMI_DB_PATH`). O `server.sh` cria também `~/.config/tsukimi/app.secret`, usado para assinar tokens CSRF, com permissão privada.
-
+O banco SQLite é criado localmente em `data/tsukimi.db` (ou no caminho definido em `TSUKIMI_DB_PATH`). 
 ## Uso
 
 Subir o servidor (aplica as migrations antes, de forma idempotente):
 
     ./server.sh
 
-Caminhos podem ser ajustados por variável de ambiente: `OPENRESTY`, `OPENRESTY_LUALIB`, `LUAJIT_BIN`, `TSUKIMI_PORT`, `TSUKIMI_DB_PATH`, `TSUKIMI_SECRET_FILE`. Com o servidor no ar, acesse `http://localhost:8080/` (redireciona para `/library`); `/health` responde sem consultar o banco.
+Caminhos podem ser ajustados por variável de ambiente: `LUAJIT_BIN`, `TSUKIMI_PORT`, `TSUKIMI_BIND`, `TSUKIMI_DB_PATH`. Com o servidor no ar, acesse `http://localhost:8080/` (redireciona para `/library`); `/health` responde sem consultar o banco.
 
 Para parar o servidor:
 
-    kill "$(cat logs/nginx.pid)"
+    kill "$(cat logs/tsukimi.pid)"
 
-Testes de caracterização (banco e segredo temporários, nada do uso real):
+Testes:
 
-    spec/run.sh
+    spec/run.sh     unitários e de caracterização (banco temporário, nada do uso real)
+    spec/e2e.sh    ponta a ponta: sobe o servidor e percorre o fluxo com curl
 
 ## Estrutura
 
 Dependências de camada: `web → application → domain`; `infra` implementa o que `application` usa. `domain` não depende de nada do projeto.
 
-    app.lua                       composição: rotas Lapis
-    config.lua                    configuração do Lapis
+    main.lua                      ponto de entrada: sobe o Turbo
     lux.toml                      dependências Lua
-    server.sh                     sobe o OpenResty
+    server.sh                     aplica migrations e sobe main.lua
     db_migrate.sh                 aplica migrations SQLite
     database/migrations/          migrations numeradas, em SQL puro
     database/local_secret.lua     leitura do segredo local de sessão
@@ -47,11 +46,15 @@ Dependências de camada: `web → application → domain`; `infra` implementa o 
         covers.lua                busca e cache de capas (AniList)
         mal_xml.lua               parser XML do MyAnimeList
       web/
+        app.lua                   tabela de rotas e handler do Turbo
+        adapter.lua               converte contexto e resposta entre controllers e Turbo
+        csrf.lua                  token CSRF por dupla submissão
+        render.lua                templates Etlua e layout
         controllers/              recebem requisições e chamam application
         page.lua                  contexto comum das páginas
         covers.lua                URL pública das capas
         html.lua                  escape e url_encode
     views/                        templates Etlua
     static/                       CSS, JS e assets locais
-    spec/                         suíte de caracterização e testes de regressão
+    spec/                         suíte de caracterização, regressões e e2e
     data/                         banco SQLite local
