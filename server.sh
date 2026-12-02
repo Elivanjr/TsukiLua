@@ -8,7 +8,7 @@
 #
 # Variáveis opcionais:
 #   OPENRESTY        caminho do binário openresty        (padrão: no PATH ou /opt/openresty/bin/openresty)
-#   OPENRESTY_LUALIB diretório lualib do OpenResty        (padrão: derivado do binário)
+#   OPENRESTY_LUALIB diretório lualib do OpenResty        (padrão: busca em /opt/openresty/lualib e /usr/local/openresty/lualib)
 #   LUAJIT_BIN       caminho do luajit                    (padrão: luajit no PATH)
 #   TSUKIMI_PORT     porta local                          (padrão: 8080)
 #   TSUKIMI_DB_PATH  arquivo SQLite                       (padrão: data/tsukimi.db)
@@ -32,8 +32,12 @@ OPENRESTY="${OPENRESTY:-$(command -v openresty 2>/dev/null || true)}"
 [[ -z $OPENRESTY && -x /opt/openresty/bin/openresty ]] && OPENRESTY=/opt/openresty/bin/openresty
 if [[ -n $OPENRESTY && -x $OPENRESTY ]]; then ok "openresty: $OPENRESTY"; else die "OpenResty não encontrado. Instale ou defina OPENRESTY=/caminho/openresty"; fi
 
-OR_LIB="${OPENRESTY_LUALIB:-$(dirname "$(dirname "$(readlink -f "$OPENRESTY")")")/lualib}"
-[[ -f $OR_LIB/resty/core.lua ]] || die "resty/core.lua não está em $OR_LIB (defina OPENRESTY_LUALIB)"
+# Procura o lualib do OpenResty em locais comuns; OPENRESTY_LUALIB tem prioridade.
+OR_LIB=""
+for candidate in "${OPENRESTY_LUALIB:-}" /opt/openresty/lualib /usr/local/openresty/lualib /usr/share/openresty/lualib; do
+  if [[ -n $candidate && -f $candidate/resty/core.lua ]]; then OR_LIB="$candidate"; break; fi
+done
+[[ -n $OR_LIB ]] || die "resty/core.lua não encontrado (tentei /opt/openresty/lualib e /usr/local/openresty/lualib). Defina OPENRESTY_LUALIB=/caminho/lualib"
 ok "lualib: $OR_LIB"
 
 LUAJIT_BIN="${LUAJIT_BIN:-$(command -v luajit 2>/dev/null || true)}"
