@@ -38,6 +38,8 @@ local function merge_comments(primary, secondary)
   return primary .. "\n\n" .. secondary
 end
 
+local CYCLE_STATUSES = { IN_PROGRESS = true, ON_HOLD = true, DROPPED = true, COMPLETED = true }
+
 local STATUS_MAP = {
   ANIME = { Watching = "IN_PROGRESS", Completed = "COMPLETED", ["On-Hold"] = "ON_HOLD", Dropped = "DROPPED", ["Plan to Watch"] = "PLANNED" },
   MANGA = { Reading = "IN_PROGRESS", Completed = "COMPLETED", ["On-Hold"] = "ON_HOLD", Dropped = "DROPPED", ["Plan to Read"] = "PLANNED" },
@@ -95,7 +97,9 @@ function M.import_mal_xml(entries)
         })
         if valid then
           local id = library.create(values)
-          if started_at or finished_at or watched > 0 then
+          -- Só status de ciclo entram em consumption_cycle. "Plan to Watch" (PLANNED)
+          -- é obra na lista, não ciclo: importa sem ciclo, mesmo com progresso ou data.
+          if CYCLE_STATUSES[status] and (started_at or finished_at or watched > 0) then
             repo.add_cycle(id, status, watched, started_at, finished_at)
           end
           if status == "COMPLETED" and finished_at then

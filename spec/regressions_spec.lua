@@ -89,3 +89,17 @@ describe("D3: status de ciclo inválido tem erro claro", function()
     assert.equals(0, #db.query("SELECT id FROM consumption_cycle"))
   end)
 end)
+
+describe("D6: importação de 'Plan to Watch' com progresso ou datas não cria ciclo PLANNED", function()
+  before_each(function() H.reset() end)
+
+  it("entrada planejada com episódios assistidos e data importa sem erro de CHECK", function()
+    local xml = [==[<myanimelist><anime><series_animedb_id>21</series_animedb_id><series_title>Planejada</series_title><my_status>Plan to Watch</my_status><my_watched_episodes>3</my_watched_episodes><my_start_date>2021-03-04</my_start_date></anime></myanimelist>]==]
+    local self = H.request({ anime_xml = { content = xml } })
+    tools.import_mal_xml(self)
+    assert.is_nil(self.import_error, tostring(self.import_error))
+    assert.equals(1, self.import_result.imported)
+    assert.equals("PLANNED", raw("library_status"))
+    assert.equals(0, #db.query("SELECT id FROM consumption_cycle"))
+  end)
+end)
