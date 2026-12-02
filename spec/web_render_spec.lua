@@ -37,3 +37,20 @@ describe("D7: paginação da biblioteca renderiza", function()
     assert.truthy(html:find('href="/library?page=2"', 1, true))
   end)
 end)
+
+-- D10: cover_url no contexto era definido como function(_, item) (convenção de widget),
+-- mas os templates chamam cover_url(item) sem dois-pontos. Resultado: nil em toda obra,
+-- e os cards nunca recebiam a URL da capa.
+describe("D10: templates recebem a URL da capa", function()
+  before_each(function() H.reset() end)
+
+  it("página de detalhe de obra com ID MAL gera a URL da capa", function()
+    local _, v = Media.validate({ title = "Com capa", media_type = "MANGA", progress_unit = "CHAPTER", library_status = "PLANNED", priority = "NORMAL", external_mal = "126146" })
+    local id = service.create(v)
+    local ctx = H.bare_request({ id = tostring(id) })
+    media.show(ctx)
+    local html = render.page(ctx, "pages.media-details", "layouts.app")
+    assert.truthy(html:find("covers/manga/126146", 1, true), "URL da capa ausente no detalhe")
+    assert.truthy(html:find("background-image", 1, true), "background-image ausente no detalhe")
+  end)
+end)

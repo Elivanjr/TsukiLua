@@ -12,7 +12,8 @@ function M.render(self, name, title, nav)
   self.page_title = title
   self.nav_page = nav
   self.escape, self.url_encode = html.escape, html.url_encode
-  self.cover_url = function(_, item) return covers.cover_url(item) end
+  -- Chamado no template como cover_url(item), sem dois-pontos.
+  self.cover_url = function(item) return covers.cover_url(item) end
   self.csrf_token = csrf.generate_token(self)
   self.media_types, self.type_options = Media.types, Media.type_options
   self.units, self.unit_options = Media.units, Media.unit_options
