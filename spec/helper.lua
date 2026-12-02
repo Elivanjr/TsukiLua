@@ -1,10 +1,10 @@
 -- Helper de caracterização (T0). Não altera código de produção.
--- O driver lê TSUKIMI_DB_PATH do ambiente; a suíte deve rodar com:
---   TSUKIMI_DB_PATH=/tmp/tsukimi_test.db luajit $(which busted) --lua=luajit
+-- O driver lê TSUKILUA_DB_PATH do ambiente; a suíte deve rodar com:
+--   TSUKILUA_DB_PATH=/tmp/tsukilua_test.db luajit $(which busted) --lua=luajit
 package.path = "./?.lua;./?/init.lua;" .. package.path
 
-local path = os.getenv("TSUKIMI_DB_PATH")
-assert(path and path:find("test"), "defina TSUKIMI_DB_PATH com um caminho de teste")
+local path = os.getenv("TSUKILUA_DB_PATH")
+assert(path and path:find("test"), "defina TSUKILUA_DB_PATH com um caminho de teste")
 
 local sqlite3 = require("lsqlite3")
 local H = {}

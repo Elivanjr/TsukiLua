@@ -18,7 +18,7 @@ local function reject(self)
 end
 
 function Controller.export(self)
-  return { json = backup.export(), headers = { ["Content-Disposition"] = "attachment; filename=tsukimi-backup.json" } }
+  return { json = backup.export(), headers = { ["Content-Disposition"] = "attachment; filename=tsukilua-backup.json" } }
 end
 
 function Controller.import(self)

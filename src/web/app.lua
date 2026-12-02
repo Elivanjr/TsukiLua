@@ -12,7 +12,7 @@ local tools = require("src.web.controllers.tools_controller")
 local M = {}
 
 local function health()
-  return { json = { status = "ok", application = "Tsukimi" } }
+  return { json = { status = "ok", application = "TsukiLua" } }
 end
 
 local function favicon()

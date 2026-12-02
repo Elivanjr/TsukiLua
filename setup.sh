@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# setup.sh: prepara o ambiente do Tsukimi com LuaRocks (sem Lux).
+# setup.sh: prepara o ambiente do TsukiLua com LuaRocks (sem Lux).
 #   - instala as dependências do rockspec em ./lua_modules
 #   - instala busted (testes) na mesma árvore
 #   - confere o Turbo, que é de sistema (ver nota abaixo)
@@ -31,7 +31,7 @@ ok "headers do LuaJIT: $LUA_INCDIR"
 
 say "2. Dependências do projeto (lua_modules/)"
 luarocks --lua-version=5.1 --tree=lua_modules LUA_INCDIR="$LUA_INCDIR" \
-  install --only-deps tsukimi-0.1.0-1.rockspec || die "falha ao instalar dependências"
+  install --only-deps tsukilua-0.1.0-1.rockspec || die "falha ao instalar dependências"
 ok "dependências em ./lua_modules"
 
 say "3. Testes (busted, em lua_modules/)"

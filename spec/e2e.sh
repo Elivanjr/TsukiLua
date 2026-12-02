@@ -7,12 +7,12 @@ PORT="${E2E_PORT:-18181}"
 if [[ -d lua_modules ]]; then
   eval "$(luarocks --lua-version=5.1 --tree=lua_modules path 2>/dev/null)" || true
 fi
-DB="/tmp/tsukimi_e2e_test.db"
+DB="/tmp/tsukilua_e2e_test.db"
 JAR="$(mktemp)"
 LOG="$(mktemp)"
 rm -f "$DB"
-TSUKIMI_DB_PATH="$DB" ./db_migrate.sh >/dev/null || { echo "FALHA: migrations"; exit 1; }
-TSUKIMI_DB_PATH="$DB" TSUKIMI_PORT="$PORT" luajit main.lua >"$LOG" 2>&1 &
+TSUKILUA_DB_PATH="$DB" ./db_migrate.sh >/dev/null || { echo "FALHA: migrations"; exit 1; }
+TSUKILUA_DB_PATH="$DB" TSUKILUA_PORT="$PORT" luajit main.lua >"$LOG" 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null; rm -f "$JAR" "$DB"' EXIT
 
@@ -51,7 +51,7 @@ echo "== formulário e CSRF"
 FORM=$(curl -s -c "$JAR" -b "$JAR" $B/library/new)
 TOK=$(token <<<"$FORM")
 check "formulário traz token" 1 "$([[ -n $TOK ]] && echo 1 || echo 0)"
-check "cookie de sessão emitido" 1 "$(grep -c tsukimi_token "$JAR")"
+check "cookie de sessão emitido" 1 "$(grep -c tsukilua_token "$JAR")"
 
 check "POST sem token é 403" 403 "$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR" -d 'title=Sem+token&media_type=ANIME&progress_unit=EPISODE' $B/library)"
 check "POST com token inválido é 403" 403 "$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR" -d 'csrf_token=errado&title=X&media_type=ANIME&progress_unit=EPISODE' $B/library)"

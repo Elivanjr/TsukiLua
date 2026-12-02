@@ -2912,7 +2912,7 @@ button.btn { font-family: "DM Sans", sans-serif; }
 }
 
 /* ==========================================================================
-   Tsukimi Nocturne Redesign (Dashboard + Shell)
+   TsukiLua Nocturne Redesign (Dashboard + Shell)
    ========================================================================== */
 :root { --ink:#f4f1fb; --muted:#a6a2c7; --faint:#77739a; --bg:#0e112b; --sidebar:#111433; --surface:rgba(24,27,62,.68); --surface-2:rgba(31,35,78,.78); --line:rgba(145,136,224,.24); --lavender:#a99aff; --lavender-2:#cfc4ff; --green:#4ade80; --amber:#fbbf24; --blue:#60a5fa; }
 .app-shell { min-height:100vh; background:radial-gradient(circle at 72% 8%,rgba(255,229,180,.12),transparent 28%),radial-gradient(circle at 25% 15%,rgba(114,96,214,.16),transparent 45%),linear-gradient(180deg,#101332,#0d1029); }

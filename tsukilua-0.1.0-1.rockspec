@@ -1,14 +1,14 @@
--- Fonte única de dependências do Tsukimi. Use ./setup.sh para instalar tudo.
+-- Fonte única de dependências do TsukiLua. Use ./setup.sh para instalar tudo.
 --
 -- O Turbo NÃO está aqui de propósito: o Makefile dele grava sempre em /usr/local
 -- (ignora --tree e PREFIX), então não dá para instalá-lo no lua_modules do projeto.
 -- Ele é instalado uma vez no sistema:  sudo luarocks --lua-version=5.1 install turbo
 rockspec_format = "3.0"
-package = "tsukimi"
+package = "tsukilua"
 version = "0.1.0-1"
 
 source = {
-  url = "git+https://github.com/biscoito/tsukimi.git",
+  url = "git+https://github.com/biscoito/tsukilua.git",
 }
 
 description = {

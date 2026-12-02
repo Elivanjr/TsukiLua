@@ -16,7 +16,7 @@ M.NULL = setmetatable({}, { __tostring = function() return "NULL" end })
 local module_conn
 
 local function db_path()
-  return os.getenv("TSUKIMI_DB_PATH") or "data/tsukimi.db"
+  return os.getenv("TSUKILUA_DB_PATH") or "data/tsukilua.db"
 end
 
 local function connect()

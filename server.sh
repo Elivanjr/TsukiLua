@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# server.sh: sobe o Tsukimi com Turbo (sem OpenResty).
+# server.sh: sobe o TsukiLua com Turbo (sem OpenResty).
 #   1. confere dependências (LuaJIT, Turbo, lsqlite3, sqlite3) e carrega ./lua_modules
 #   2. aplica as migrations SQLite (idempotente, via db_migrate.sh)
 #   3. para a instância anterior, se houver
@@ -7,18 +7,18 @@
 #
 # Variáveis opcionais:
 #   LUAJIT_BIN          caminho do luajit                 (padrão: luajit no PATH)
-#   TSUKIMI_PORT        porta local                       (padrão: 8080)
-#   TSUKIMI_BIND        endereço de escuta                (padrão: 127.0.0.1)
-#   TSUKIMI_DB_PATH     arquivo SQLite                    (padrão: data/tsukimi.db)
+#   TSUKILUA_PORT        porta local                       (padrão: 8080)
+#   TSUKILUA_BIND        endereço de escuta                (padrão: 127.0.0.1)
+#   TSUKILUA_DB_PATH     arquivo SQLite                    (padrão: data/tsukilua.db)
 #   LUA_PATH/LUA_CPATH  caminhos Lua; ./lua_modules é lido com `luarocks path`
 set -uo pipefail
 
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PORT="${TSUKIMI_PORT:-8080}"
-BIND="${TSUKIMI_BIND:-127.0.0.1}"
-export TSUKIMI_DB_PATH="${TSUKIMI_DB_PATH:-$PROJECT/data/tsukimi.db}"
-PID_FILE="$PROJECT/logs/tsukimi.pid"
-LOG_FILE="$PROJECT/logs/tsukimi.log"
+PORT="${TSUKILUA_PORT:-8080}"
+BIND="${TSUKILUA_BIND:-127.0.0.1}"
+export TSUKILUA_DB_PATH="${TSUKILUA_DB_PATH:-$PROJECT/data/tsukilua.db}"
+PID_FILE="$PROJECT/logs/tsukilua.pid"
+LOG_FILE="$PROJECT/logs/tsukilua.log"
 
 say()  { printf "\n== %s ==\n" "$1"; }
 ok()   { printf "  [OK]    %s\n" "$1"; }
@@ -61,8 +61,8 @@ else
   ok "nenhuma instância anterior"
 fi
 
-say "4. Subindo Tsukimi"
-TSUKIMI_PORT="$PORT" TSUKIMI_BIND="$BIND" nohup "$LUAJIT_BIN" main.lua >"$LOG_FILE" 2>&1 &
+say "4. Subindo TsukiLua"
+TSUKILUA_PORT="$PORT" TSUKILUA_BIND="$BIND" nohup "$LUAJIT_BIN" main.lua >"$LOG_FILE" 2>&1 &
 echo $! >"$PID_FILE"
 
 say "5. Teste HTTP"
@@ -79,4 +79,4 @@ $(tail -n 15 "$LOG_FILE" 2>/dev/null | sed 's/^/    /')"
 fi
 
 echo
-echo "Tsukimi no ar em http://localhost:$PORT  (parar: kill \"\$(cat logs/tsukimi.pid)\")"
+echo "TsukiLua no ar em http://localhost:$PORT  (parar: kill \"\$(cat logs/tsukilua.pid)\")"

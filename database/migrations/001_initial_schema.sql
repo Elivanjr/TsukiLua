@@ -1,5 +1,5 @@
 -- 001_initial_schema.sql (SQLite)
--- Núcleo do domínio Tsukimi (especificação inicial, seção 8).
+-- Núcleo do domínio TsukiLua (especificação inicial, seção 8).
 -- Chaves estrangeiras são ligadas por conexão (PRAGMA foreign_keys no driver).
 -- A exclusividade de ciclo ativo (IN_PROGRESS ou ON_HOLD) é garantida na camada
 -- de service, dentro de BEGIN IMMEDIATE.

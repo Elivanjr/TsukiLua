@@ -16,12 +16,12 @@ Service.KINDS = { ANIME = true, MANGA = true }
 local QUERY_MAL = "query ($id: Int, $type: MediaType) { Media(idMal: $id, type: $type) { coverImage { large } } }"
 local QUERY_ANILIST = "query ($id: Int, $type: MediaType) { Media(id: $id, type: $type) { coverImage { large } } }"
 
-local MIN_INTERVAL = tonumber(os.getenv("TSUKIMI_COVER_INTERVAL")) or 2.0
+local MIN_INTERVAL = tonumber(os.getenv("TSUKILUA_COVER_INTERVAL")) or 2.0
 local MISS_TTL = 30 * 24 * 3600
 local ERROR_TTL = 600
 local MAX_BYTES = 5 * 1024 * 1024
 local TIMEOUT = 10
-local USER_AGENT = os.getenv("TSUKIMI_USER_AGENT") or "Tsukimi/0.1 (personal catalog; turbo)"
+local USER_AGENT = os.getenv("TSUKILUA_USER_AGENT") or "TsukiLua/0.1 (personal catalog; turbo)"
 
 local EXT_ORDER = { ".jpg", ".png", ".webp" }
 local EXT_BY_TYPE = {
@@ -46,13 +46,13 @@ local function quote(value)
 end
 
 local function cache_dir()
-  local dir = os.getenv("TSUKIMI_COVER_CACHE")
+  local dir = os.getenv("TSUKILUA_COVER_CACHE")
   if dir and dir ~= "" then return (dir:gsub("/+$", "")) end
   return "static/covers/cache"
 end
 
 local function endpoint()
-  local url = os.getenv("TSUKIMI_ANILIST_URL")
+  local url = os.getenv("TSUKILUA_ANILIST_URL")
   if url and url ~= "" then return url end
   return "https://graphql.anilist.co"
 end

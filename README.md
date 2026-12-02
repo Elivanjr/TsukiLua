@@ -1,4 +1,4 @@
-# Tsukimi (月見)
+# TsukiLua (月見)
 
 Catálogo pessoal local de mídias. Uma instalação, um usuário, dados no próprio computador.
 
@@ -14,7 +14,7 @@ Depois, uma vez:
 
     ./setup.sh
 
-O `setup.sh` instala as dependências do `tsukimi-0.1.0-1.rockspec` em `./lua_modules` (módulos C compilados contra os headers do LuaJIT) e o `busted` para os testes. Se o Turbo ainda não estiver no sistema, ele mostra o comando para instalar uma vez (veja abaixo).
+O `setup.sh` instala as dependências do `tsukilua-0.1.0-1.rockspec` em `./lua_modules` (módulos C compilados contra os headers do LuaJIT) e o `busted` para os testes. Se o Turbo ainda não estiver no sistema, ele mostra o comando para instalar uma vez (veja abaixo).
 
 O Turbo fica fora do `lua_modules` porque o Makefile dele sempre instala em `/usr/local`, ignorando `--tree`. Instale uma vez com:
 
@@ -22,7 +22,7 @@ O Turbo fica fora do `lua_modules` porque o Makefile dele sempre instala em `/us
 
 O script baixa o fonte 2.1.5 e aplica um alias de compatibilidade com OpenSSL 3.x recente (`ASN1_STRING_data` e `SSL_get_peer_certificate` saíram dos headers). Sem isso, `luarocks install turbo` falha com GCC 14+.
 
-Para o banco, `data/tsukimi.db` é criado no primeiro `./server.sh` (ou em `TSUKIMI_DB_PATH`).
+Para o banco, `data/tsukilua.db` é criado no primeiro `./server.sh` (ou em `TSUKILUA_DB_PATH`).
 
 ## Uso
 
@@ -30,11 +30,11 @@ Subir o servidor (aplica as migrations antes, de forma idempotente):
 
     ./server.sh
 
-Caminhos podem ser ajustados por variável de ambiente: `LUAJIT_BIN`, `TSUKIMI_PORT`, `TSUKIMI_BIND`, `TSUKIMI_DB_PATH`. Com o servidor no ar, acesse `http://localhost:8080/` (redireciona para `/library`); `/health` responde sem consultar o banco.
+Caminhos podem ser ajustados por variável de ambiente: `LUAJIT_BIN`, `TSUKILUA_PORT`, `TSUKILUA_BIND`, `TSUKILUA_DB_PATH`. Com o servidor no ar, acesse `http://localhost:8080/` (redireciona para `/library`); `/health` responde sem consultar o banco.
 
 Para parar o servidor:
 
-    kill "$(cat logs/tsukimi.pid)"
+    kill "$(cat logs/tsukilua.pid)"
 
 Testes:
 
@@ -47,7 +47,7 @@ Testes:
 Dependências de camada: `web → application → domain`; `infra` implementa o que `application` usa. `domain` não depende de nada do projeto.
 
     main.lua                      ponto de entrada: sobe o Turbo
-    tsukimi-0.1.0-1.rockspec      dependências (LuaRocks)
+    tsukilua-0.1.0-1.rockspec      dependências (LuaRocks)
     setup.sh                      instala dependências em ./lua_modules
     server.sh                     aplica migrations e sobe main.lua
     db_migrate.sh                 aplica migrations SQLite

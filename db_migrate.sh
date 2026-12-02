@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # db_migrate.sh: aplica, em ordem, as migrations de database/migrations que ainda
-# não estão em schema_migrations. Banco SQLite em TSUKIMI_DB_PATH
-# (padrão: data/tsukimi.db, dentro do projeto). Cada migration roda em uma
+# não estão em schema_migrations. Banco SQLite em TSUKILUA_DB_PATH
+# (padrão: data/tsukilua.db, dentro do projeto). Cada migration roda em uma
 # transação: ou aplica inteira, ou não aplica nada.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DB="${TSUKIMI_DB_PATH:-$ROOT/data/tsukimi.db}"
+DB="${TSUKILUA_DB_PATH:-$ROOT/data/tsukilua.db}"
 MIG_DIR="$ROOT/database/migrations"
 
 if ! command -v sqlite3 >/dev/null 2>&1; then

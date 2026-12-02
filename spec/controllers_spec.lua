@@ -120,7 +120,7 @@ describe("tools_controller", function()
   it("export devolve as seis tabelas como anexo JSON", function()
     seed("Exportada", { tags_text = "x" })
     local res = tools.export(H.bare_request({}))
-    assert.equals("attachment; filename=tsukimi-backup.json", res.headers["Content-Disposition"])
+    assert.equals("attachment; filename=tsukilua-backup.json", res.headers["Content-Disposition"])
     for _, name in ipairs({ "media", "consumption_cycle", "external_identifier", "media_genre", "tag", "media_tag" }) do
       assert.is_table(res.json[name])
     end

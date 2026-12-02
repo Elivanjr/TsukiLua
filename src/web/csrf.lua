@@ -3,7 +3,7 @@
 -- forem iguais: sites externos não leem o cookie nem o formulário.
 local M = {}
 
-M.COOKIE = "tsukimi_token"
+M.COOKIE = "tsukilua_token"
 M.COOKIE_MAX_AGE = 30 * 24 * 3600
 
 -- 32 bytes aleatórios do sistema, em hexadecimal. Sem dependência C.
