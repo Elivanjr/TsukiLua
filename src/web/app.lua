@@ -56,7 +56,8 @@ local ROUTES = {
 local function compile(path)
   local names = {}
   local escaped = path:gsub("([%.%-%+%*%?%[%]%^%$%%])", "%%%1")
-  local pattern = escaped:gsub(":(%w+)", function(name)
+  -- Nomes de parâmetro podem ter underscore (:media_type); %w sozinho não casa "_".
+  local pattern = escaped:gsub(":([%w_]+)", function(name)
     names[#names + 1] = name
     return "([^/]+)"
   end)

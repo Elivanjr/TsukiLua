@@ -166,6 +166,10 @@ local function lookup_anilist(kind, media_id, by_anilist)
   if code == 404 then
     return nil, false
   end
+  if code == 0 then
+    -- curl imprime 000 quando não há conexão; não é um código HTTP.
+    return nil, true, "sem conexão com a AniList"
+  end
   if code ~= 200 then
     return nil, true, "AniList respondeu HTTP " .. tostring(code)
   end
