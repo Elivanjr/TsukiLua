@@ -1,0 +1,60 @@
+local H = require("spec.helper")
+local service = require("src.services.media_service")
+local cycles = require("src.services.cycle_service")
+local Media = require("src.models.media")
+
+local function create()
+  local _, v = Media.validate({ title = "Obra", media_type = "ANIME", progress_unit = "EPISODE", library_status = "PLANNED", priority = "NORMAL" })
+  return service.create(v)
+end
+
+describe("cycle_service", function()
+  before_each(function() H.reset() end)
+
+  it("start cria o ciclo 1 e atualiza library_status", function()
+    local id = create()
+    cycles.start(id, "IN_PROGRESS", 3)
+    local list = cycles.list(id)
+    assert.equals(1, #list)
+    assert.equals(1, list[1].cycle_number)
+    assert.equals("IN_PROGRESS", list[1].status)
+    assert.equals(3, list[1].progress_value)
+    assert.equals("IN_PROGRESS", service.find(id).library_status)
+  end)
+
+  it("rejeita segundo ciclo enquanto há ciclo ativo", function()
+    local id = create()
+    cycles.start(id, "IN_PROGRESS", 0)
+    local ok, err = pcall(cycles.start, id, "ON_HOLD", 0)
+    assert.is_false(ok)
+    assert.truthy(tostring(err):find("Esta obra já possui um ciclo ativo.", 1, true))
+  end)
+
+  it("novo ciclo incrementa cycle_number depois que o anterior termina", function()
+    local id = create()
+    cycles.start(id, "IN_PROGRESS", 0)
+    cycles.update(cycles.list(id)[1].id, "COMPLETED", 12)
+    cycles.start(id, "ON_HOLD", 0)
+    local list = cycles.list(id)
+    assert.equals(2, list[2].cycle_number)
+  end)
+
+  -- EDIÇÃO SANCIONADA (T1, D3): antes isto caía no CHECK do SQLite. A anotação
+  -- registra a mudança: o erro agora é de domínio, antes de tocar no banco.
+  it("iniciar ciclo com PLANNED é recusado com mensagem de domínio", function()
+    local id = create()
+    local ok, err = pcall(cycles.start, id, "PLANNED", 0)
+    assert.is_false(ok)
+    assert.truthy(tostring(err):find("Status de ciclo inválido.", 1, true))
+  end)
+
+  it("update define finished_at só para COMPLETED ou DROPPED", function()
+    local id = create()
+    cycles.start(id, "IN_PROGRESS", 0)
+    local cid = cycles.list(id)[1].id
+    cycles.update(cid, "ON_HOLD", 2)
+    assert.is_nil(cycles.list(id)[1].finished_at)
+    cycles.update(cid, "DROPPED", 2)
+    assert.is_truthy(cycles.list(id)[1].finished_at)
+  end)
+end)

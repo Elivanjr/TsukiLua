@@ -6,15 +6,16 @@ local media_service = require("src.services.media_service")
 local mal_xml = require("src.importers.mal_xml")
 local Controller = {}
 
-local function log_upload(name, content)
-  if not ngx or not ngx.log then return end
-  local length = type(content) == "string" and #content or 0
-  local preview = type(content) == "string" and content:sub(1, 200) or "<não textual>"
-  ngx.log(ngx.WARN, "MAL XML upload ", name, ": type=", type(content), " length=", length, " first200=", preview)
+-- MAL usa 0 para "não informado" em nota e total. Não é um valor real.
+local function zero_is_unknown(value)
+  if value == "0" then return nil end
+  return value
 end
 
-local function zero_is_unknown(value)
-  return value == "0" and nil or value
+-- Media.validate só lê campos do tipo string; números precisam virar texto antes.
+local function positive_count_text(value)
+  if type(value) == "number" and value > 0 then return tostring(value) end
+  return ""
 end
 
 local function date_or_nil(value)
@@ -86,7 +87,7 @@ function Controller.import_mal(self)
   end
   local valid, values, errors = Media.validate({
     title = data.title, original_title = data.title_japanese, synopsis = data.synopsis,
-    media_type = "ANIME", progress_unit = "EPISODE", total_units = data.episodes == 0 and nil or data.episodes,
+    media_type = "ANIME", progress_unit = "EPISODE", total_units = positive_count_text(data.episodes),
     library_status = "PLANNED", priority = "NORMAL", score = data.score and data.score ~= 0 and tostring(math.floor(data.score + 0.5)) or "",
     external_mal = tostring(data.mal_id), cover_path = data.images and data.images.jpg and data.images.jpg.large_image_url or "",
     genres_text = data.genres and table.concat((function() local x={} for _, v in ipairs(data.genres) do x[#x+1]=v.name end return x end)(), ", ") or "",
@@ -109,7 +110,6 @@ function Controller.import_mal_xml(self)
   for _, name in ipairs({ "anime_xml", "manga_xml" }) do
     local file = self.params[name]
     local content = type(file) == "table" and file.content or nil
-    log_upload(name, content)
     if content ~= nil and type(content) ~= "string" then
       self.import_error = "O conteúdo de " .. name .. " não chegou como texto."; return render_xml_form(self)
     end

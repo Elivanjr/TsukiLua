@@ -1,0 +1,110 @@
+local H = require("spec.helper")
+local Media = require("src.models.media")
+
+local function base(overrides)
+  local p = {
+    title = "Cowboy Bebop", media_type = "ANIME", progress_unit = "EPISODE",
+    library_status = "PLANNED", priority = "NORMAL",
+  }
+  for k, v in pairs(overrides or {}) do p[k] = v end
+  return p
+end
+
+describe("Media.validate", function()
+  it("aceita uma obra mínima válida", function()
+    local ok, values, errors = Media.validate(base())
+    assert.is_true(ok)
+    assert.same({}, errors)
+    assert.equals("Cowboy Bebop", values.title)
+    assert.equals("ANIME", values.media_type)
+  end)
+
+  it("exige título", function()
+    local ok, _, errors = Media.validate(base({ title = "   " }))
+    assert.is_false(ok)
+    assert.equals("Informe o título.", errors.title)
+  end)
+
+  it("conta caracteres UTF-8, não bytes, no limite de 255", function()
+    local title = string.rep("ã", 255)
+    local ok = Media.validate(base({ title = title }))
+    assert.is_true(ok)
+    local ok2, _, errors = Media.validate(base({ title = string.rep("ã", 256) }))
+    assert.is_false(ok2)
+    assert.truthy(errors.title)
+  end)
+
+  it("nota deve ser inteiro de 0 a 10", function()
+    assert.is_true((Media.validate(base({ score = "10" }))))
+    local ok, _, errors = Media.validate(base({ score = "11" }))
+    assert.is_false(ok)
+    assert.truthy(errors.score)
+    local ok2, _, errors2 = Media.validate(base({ score = "7.5" }))
+    assert.is_false(ok2)
+    assert.truthy(errors2.score)
+  end)
+
+  it("ano de lançamento entre 1 e 9999", function()
+    local _, values = Media.validate(base({ release_year = "1999" }))
+    assert.equals(1999, values.release_year)
+    local ok, _, errors = Media.validate(base({ release_year = "0" }))
+    assert.is_false(ok)
+    assert.truthy(errors.release_year)
+  end)
+
+  it("total aceita duas casas decimais e recusa a terceira", function()
+    local _, values = Media.validate(base({ media_type = "GAME", progress_unit = "HOUR", total_units = "12.5" }))
+    assert.equals(12.5, values.total_units)
+    local ok, _, errors = Media.validate(base({ media_type = "GAME", progress_unit = "HOUR", total_units = "1.234" }))
+    assert.is_false(ok)
+    assert.truthy(errors.total_units)
+  end)
+
+  it("unidade fracionária só para HOUR", function()
+    local ok, _, errors = Media.validate(base({ total_units = "2.5" }))
+    assert.is_false(ok)
+    assert.equals("Essa unidade aceita apenas totais inteiros.", errors.total_units)
+  end)
+
+  it("FILM sempre tem total 1", function()
+    local _, values = Media.validate(base({ media_type = "MOVIE", progress_unit = "FILM", total_units = "5" }))
+    assert.equals(1, values.total_units)
+  end)
+
+  it("combinação tipo/unidade: anime exige EPISODE", function()
+    local ok, _, errors = Media.validate(base({ progress_unit = "CHAPTER" }))
+    assert.is_false(ok)
+    assert.equals("A unidade de progresso não combina com o tipo.", errors.progress_unit)
+  end)
+
+  it("jogo aceita HOUR ou ROUTE e recusa EPISODE", function()
+    assert.is_true((Media.validate(base({ media_type = "GAME", progress_unit = "ROUTE" }))))
+    local ok, _, errors = Media.validate(base({ media_type = "GAME", progress_unit = "EPISODE" }))
+    assert.is_false(ok)
+    assert.equals("Jogos usam horas ou rotas.", errors.progress_unit)
+  end)
+
+  it("subtipo inválido para o tipo é recusado; subtipo vazio vira nil", function()
+    local ok, _, errors = Media.validate(base({ media_type = "ANIME", subtype = "WEBTOON" }))
+    assert.is_false(ok)
+    assert.equals("Esse subtipo não pertence ao tipo escolhido.", errors.subtype)
+    local _, values = Media.validate(base({ media_type = "MANGA", progress_unit = "CHAPTER", subtype = "" }))
+    assert.is_nil(values.subtype)
+  end)
+
+  it("ID do MAL aceita só dígitos e vazio vira nil", function()
+    local ok, _, errors = Media.validate(base({ external_mal = "12a" }))
+    assert.is_false(ok)
+    assert.equals("O ID do MAL deve conter apenas números.", errors.external_mal)
+    local _, values = Media.validate(base({ external_mal = "" }))
+    assert.is_nil(values.external_mal)
+  end)
+
+  it("cover_path aceita http(s) ou /static/covers/ e recusa outros caminhos", function()
+    assert.is_true((Media.validate(base({ cover_path = "https://x.test/a.jpg" }))))
+    assert.is_true((Media.validate(base({ cover_path = "/static/covers/a-1.jpg" }))))
+    local ok, _, errors = Media.validate(base({ cover_path = "/etc/passwd" }))
+    assert.is_false(ok)
+    assert.truthy(errors.cover_path)
+  end)
+end)
