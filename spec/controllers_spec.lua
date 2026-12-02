@@ -36,7 +36,7 @@ describe("media_controller", function()
     assert.equals(1, self.total_count)
     assert.equals(1, #self.media_items)
     assert.equals(1, self.page_count)
-    assert.equals("/library?page=2&q=Al", self.page_url(self, 2))
+    assert.equals("/library?page=2&q=Al", self.page_url(2))  -- D7: assinatura corrigida (antes codificava o bug)
   end)
 
   it("new prepara o formulário com valores padrão", function()

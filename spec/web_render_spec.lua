@@ -19,3 +19,21 @@ describe("D5: escape simples nos templates", function()
     assert.is_nil(html:find("&amp;amp;", 1, true), "escape duplo encontrado")
   end)
 end)
+
+-- D7: paginação quebrava ao renderizar. O template chama page_url(n) sem dois-pontos,
+-- mas o helper esperava o widget como primeiro argumento, então `page` ficava nil.
+describe("D7: paginação da biblioteca renderiza", function()
+  before_each(function() H.reset() end)
+
+  it("página com mais de uma página mostra o link da próxima página", function()
+    for i = 1, 30 do
+      local _, v = Media.validate({ title = "Obra " .. i, media_type = "ANIME", progress_unit = "EPISODE", library_status = "PLANNED", priority = "NORMAL" })
+      service.create(v)
+    end
+    local ctx = H.bare_request({ page = "1" })
+    media.library(ctx)
+    local ok, html = pcall(render.page, ctx, "pages.library", "layouts.app")
+    assert.is_true(ok, tostring(html))
+    assert.truthy(html:find('href="/library?page=2"', 1, true))
+  end)
+end)

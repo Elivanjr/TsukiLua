@@ -38,8 +38,8 @@ function Controller.library(self)
   self.filters = filters
   self.total_count = total
   self.page_count = math.max(1, math.ceil(total / self.page_size))
-  -- Helpers expostos ao Etlua recebem o widget como primeiro argumento.
-  self.page_url = function(_, page)
+  -- Chamado no template como page_url(n), sem dois-pontos.
+  self.page_url = function(page)
     local pairs = { "page=" .. page }
     if filters.q ~= "" then pairs[#pairs + 1] = "q=" .. html.url_encode(filters.q) end
     if Media.types[filters.media_type] then pairs[#pairs + 1] = "media_type=" .. filters.media_type end

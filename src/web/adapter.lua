@@ -88,6 +88,17 @@ function M.Handler:initialize(application, request, url_args, options)
   self.route_group = options
 end
 
+-- Erro ao montar a resposta (ex.: template com falha) vira 500 com mensagem.
+-- Sem isto, a exceção sai do handler e o cliente fica sem resposta.
+function M.safe_respond(handler, ctx, res)
+  local ok, err = xpcall(function() M.respond(handler, ctx, res) end, debug.traceback)
+  if ok then return end
+  io.stderr:write(tostring(err), "\n")
+  handler:set_status(500)
+  handler:set_header("Content-Type", "text/plain; charset=utf-8")
+  handler:write("Erro interno ao montar a página.")
+end
+
 local function dispatch(handler, method, captures)
   local group = handler.route_group
   local fn = group and group.methods[method]
@@ -98,7 +109,7 @@ local function dispatch(handler, method, captures)
     io.stderr:write(tostring(res), "\n")
     res = { status = 500, content_type = "text/plain; charset=utf-8", "Erro interno." }
   end
-  M.respond(handler, ctx, res)
+  M.safe_respond(handler, ctx, res)
 end
 
 function M.Handler:get(...) dispatch(self, "GET", { ... }) end
