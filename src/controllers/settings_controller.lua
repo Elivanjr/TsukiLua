@@ -7,7 +7,7 @@ function Controller.index(self)
   self.nav_page = "settings"
   self.escape = html.escape
   self.url_encode = html.url_encode
-  self.csrf_token = require("lapis.csrf").generate_token(self)
+  self.csrf_token = csrf.generate_token(self)
   return { render = "pages.settings", layout = "layouts.app" }
 end
 

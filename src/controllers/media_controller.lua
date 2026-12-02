@@ -4,29 +4,15 @@ local covers = require("src.services.cover_service")
 local html = require("src.util.html")
 local csrf = require("lapis.csrf")
 local cycles = require("src.services.cycle_service")
-local cjson = require("cjson.safe")
+local page_context = require("src.controllers.page")
 
 local Controller = {}
 
 local function page(self, name)
-  self.escape = html.escape
-  self.url_encode = html.url_encode
-  self.cover_url = function(_, item) return covers.cover_url(item) end
-  self.csrf_token = csrf.generate_token(self)
-  self.nav_page = (name == "library" and "library") or ((name == "media-form" and not self.media.id) and "new") or ""
   local titles = { library = "Biblioteca", ["media-details"] = "Detalhes da obra", ["media-delete"] = "Excluir obra", ["not-found"] = "Não encontrada" }
-  self.page_title = name == "media-form" and (self.media.id and "Editar obra" or "Adicionar obra") or titles[name]
-  self.media_types = Media.types
-  self.type_options = Media.type_options
-  self.units = Media.units
-  self.unit_options = Media.unit_options
-  self.statuses = Media.statuses
-  self.status_options = Media.status_options
-  self.priorities = Media.priorities
-  self.priority_options = Media.priority_options
-  self.subtypes = Media.subtypes
-  self.subtypes_json = cjson.encode(Media.subtypes)
-  return { render = "pages." .. name, layout = "layouts.app" }
+  local nav = (name == "library" and "library") or ((name == "media-form" and not self.media.id) and "new") or ""
+  local title = name == "media-form" and (self.media.id and "Editar obra" or "Adicionar obra") or titles[name]
+  return page_context.render(self, name, title, nav)
 end
 
 local function csrf_rejected(self)

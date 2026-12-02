@@ -1,42 +1,16 @@
+local catalog = require("src.models.catalog")
+
 local Media = {}
 
-Media.types = {
-  ANIME = "Anime", MANGA = "Mangá", GAME = "Jogo",
-  MOVIE = "Filme", SERIES = "Série", BOOK = "Livro",
-}
-Media.type_options = {
-  { code = "ANIME", label = "Anime" }, { code = "MANGA", label = "Mangá" },
-  { code = "GAME", label = "Jogo" }, { code = "MOVIE", label = "Filme" },
-  { code = "SERIES", label = "Série" }, { code = "BOOK", label = "Livro" },
-}
-Media.units = {
-  EPISODE = "Episódios", CHAPTER = "Capítulos", HOUR = "Horas",
-  ROUTE = "Rotas", FILM = "Filmes",
-}
-Media.unit_options = {
-  { code = "EPISODE", label = "Episódios" }, { code = "CHAPTER", label = "Capítulos" },
-  { code = "HOUR", label = "Horas" }, { code = "ROUTE", label = "Rotas" },
-  { code = "FILM", label = "Filmes" },
-}
-Media.statuses = {
-  PLANNED = "Planejado", IN_PROGRESS = "Em andamento",
-  ON_HOLD = "Pausado", DROPPED = "Abandonado", COMPLETED = "Concluído",
-}
-Media.status_options = {
-  { code = "PLANNED", label = "Planejado" }, { code = "IN_PROGRESS", label = "Em andamento" },
-  { code = "ON_HOLD", label = "Pausado" }, { code = "DROPPED", label = "Abandonado" },
-  { code = "COMPLETED", label = "Concluído" },
-}
-Media.priorities = { LOW = "Baixa", NORMAL = "Normal", HIGH = "Alta" }
-Media.priority_options = {
-  { code = "LOW", label = "Baixa" }, { code = "NORMAL", label = "Normal" }, { code = "HIGH", label = "Alta" },
-}
-Media.subtypes = {
-  ANIME = {}, MANGA = { WEBTOON = "Webtoon", CHINESE_MANGA = "Mangá chinês" },
-  GAME = { VISUAL_NOVEL = "Visual novel" },
-  MOVIE = {}, SERIES = { MINISERIES = "Minissérie" },
-  BOOK = { LIGHT_NOVEL = "Light novel" },
-}
+Media.types = catalog.types
+Media.type_options = catalog.type_options
+Media.units = catalog.units
+Media.unit_options = catalog.unit_options
+Media.statuses = catalog.statuses
+Media.status_options = catalog.status_options
+Media.priorities = catalog.priorities
+Media.priority_options = catalog.priority_options
+Media.subtypes = catalog.subtypes
 
 local function trim(value)
   return (value:gsub("^%s+", ""):gsub("%s+$", ""))

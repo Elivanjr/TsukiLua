@@ -109,4 +109,18 @@ function M.query(sql, ...)
   return result
 end
 
+-- Executa fn dentro de BEGIN IMMEDIATE. COMMIT faz parte do bloco protegido:
+-- se falhar, ROLLBACK e o erro é repassado.
+function M.transaction(fn)
+  M.query("BEGIN IMMEDIATE")
+  local ok, err = pcall(function()
+    fn()
+    M.query("COMMIT")
+  end)
+  if not ok then
+    pcall(function() M.query("ROLLBACK") end)
+    error(err, 0)
+  end
+end
+
 return M

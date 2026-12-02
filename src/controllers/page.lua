@@ -1,0 +1,24 @@
+-- Contexto comum das páginas HTML: campos que os templates Etlua leem.
+local csrf = require("lapis.csrf")
+local covers = require("src.services.cover_service")
+local Media = require("src.models.media")
+local html = require("src.util.html")
+
+local M = {}
+
+-- Define o contexto da página e devolve a resposta de render.
+function M.render(self, name, title, nav)
+  self.page_title = title
+  self.nav_page = nav
+  self.escape, self.url_encode = html.escape, html.url_encode
+  self.cover_url = function(_, item) return covers.cover_url(item) end
+  self.csrf_token = csrf.generate_token(self)
+  self.media_types, self.type_options = Media.types, Media.type_options
+  self.units, self.unit_options = Media.units, Media.unit_options
+  self.statuses, self.status_options = Media.statuses, Media.status_options
+  self.priorities, self.priority_options = Media.priorities, Media.priority_options
+  self.subtypes, self.subtypes_json = Media.subtypes, require("cjson.safe").encode(Media.subtypes)
+  return { render = "pages." .. name, layout = "layouts.app" }
+end
+
+return M
