@@ -1,0 +1,38 @@
+package = "Tsukimi"
+version = "0.1.0"
+lua = ">=5.1"
+
+[description]
+summary = "Um catalogo de animes, mangás, jogos e filmes para uso pessoal desenvolvido primordialmente em Lua."
+maintainer = "biscoito"
+labels = [ "catalog", "media" ]
+license = "MIT"
+
+[dependencies]
+# diretas
+lapis = "~> 1"
+etlua = "~> 1"
+ansicolors = "~> 1"
+# Dependências transitivas declaradas para a árvore LuaJIT não depender de resolução implícita.
+# lsqlite3: driver SQLite usado em database/sqlite.lua.
+# pgmoon é usado pelo backend PostgreSQL opcional do Lapis; não é usado aqui.
+lpeg = "*"
+lsqlite3 = "*"
+lua-cjson = "*"
+luasocket = "*"
+luaossl = "*"
+date = "*"
+loadkit = "*"
+argparse = "*"
+pgmoon = "*"
+
+[run]
+args = [ "app.lua" ]
+
+[build]
+type = "builtin"
+
+[variables]
+CRYPTO_LIBDIR = "/usr/lib"
+OPENSSL_LIBDIR = "/usr/lib"
+OPENSSL_INCDIR = "/usr/include"

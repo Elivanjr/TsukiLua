@@ -1,0 +1,20 @@
+<section class="library-intro"><div><span class="overline"><%= total_count %> obras encontradas</span><h2>Sua estante</h2><p>Um lugar para tudo que vale lembrar.</p></div></section>
+<form class="filterbar" action="/library" method="get">
+  <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" value="<%= escape(filters.q) %>" placeholder="Buscar pelo título" aria-label="Buscar pelo título"></label>
+  <label class="select-field"><span class="sr-only">Tipo</span><select name="media_type"><option value="">Todos os tipos</option><% for _, option in ipairs(type_options) do %><option value="<%= option.code %>" <%= filters.media_type == option.code and 'selected' or '' %>><%= option.label %></option><% end %></select></label>
+  <label class="select-field"><span class="sr-only">Status</span><select name="library_status"><option value="">Todos os status</option><% for _, option in ipairs(status_options) do %><option value="<%= option.code %>" <%= filters.library_status == option.code and 'selected' or '' %>><%= option.label %></option><% end %></select></label>
+  <label class="select-field"><span class="sr-only">Ordenar por</span><select name="order"><option value="recent" <%= filters.order == 'recent' and 'selected' or '' %>>Adicionadas recentemente</option><option value="title" <%= filters.order == 'title' and 'selected' or '' %>>Título</option><option value="score" <%= filters.order == 'score' and 'selected' or '' %>>Nota</option></select></label>
+  <button class="btn secondary" type="submit">Filtrar</button>
+</form>
+<% if #media_items > 0 then %><div class="media-grid">
+  <% for _, item in ipairs(media_items) do %><% local item_cover = cover_url(item) %><article class="media-card">
+    <a class="cover-wrap cover-<%= escape(item.media_type:lower()) %>"<% if item_cover then %> style="background-image: url('<%= escape(item_cover) %>'); background-size: cover; background-position: center;"<% end %> href="/library/<%= item.id %>" aria-label="Ver <%= escape(item.title) %>"><span class="cover-moon">月</span><span class="cover-type"><%= media_types[item.media_type] or item.media_type %></span></a>
+    <div class="media-info"><div class="media-meta"><span><%= media_types[item.media_type] or item.media_type %></span><% if item.release_year then %><i></i><span><%= item.release_year %></span><% end %><% if item.score ~= nil then %><b class="score">✦ <%= item.score %></b><% end %></div>
+      <h3><a href="/library/<%= item.id %>"><%= escape(item.title) %></a></h3><p class="card-subtitle"><%= escape(item.original_title or statuses[item.library_status] or '') %></p>
+      <div class="card-bottom"><span class="status status-<%= item.library_status:lower() %>"><%= statuses[item.library_status] or item.library_status %></span><a class="text-link" href="/library/<%= item.id %>/edit">Editar <span aria-hidden="true">↗</span></a></div>
+    </div>
+  </article><% end %>
+</div><% else %>
+<section class="empty-state"><span class="empty-moon">月</span><h3>Sua estante começa aqui</h3><p>Cadastre uma obra para começar a organizar o que você assiste, lê ou joga.</p><a class="btn primary" href="/library/new">＋ Cadastrar primeira obra</a></section>
+<% end %>
+<% if page_count > 1 then %><nav class="pagination" aria-label="Paginação"><% if current_page > 1 then %><a class="btn secondary" href="<%= page_url(current_page - 1) %>">← Anterior</a><% end %><span>Página <b><%= current_page %></b> de <b><%= page_count %></b></span><% if current_page < page_count then %><a class="btn secondary" href="<%= page_url(current_page + 1) %>">Próxima →</a><% end %></nav><% end %>

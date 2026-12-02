@@ -1,0 +1,1 @@
+<% content_for("inner", function() %><section class="empty-state"><span class="empty-moon">?</span><h3>Obra não encontrada</h3><p>Ela pode ter sido removida ou não estar na sua biblioteca ativa.</p><a class="btn secondary" href="/library">Voltar à biblioteca</a></section><% end) %>

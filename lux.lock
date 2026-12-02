@@ -1,0 +1,231 @@
+{
+  "version": "2.0.0",
+  "dependencies": {
+    "rocks": {
+      "223430f8e3418afd3c4477d891243b470d50d5539e5dcc26c6cf5c5d1fa496ff": {
+        "name": "lapis",
+        "version": "1.20.0-1",
+        "dependencies": [
+          "b9d0b140ba962afd93c47978b5957bd798d3942533e9976e0edca849b9c9da59",
+          "32a93b8cbdb2b0d3d43e8f64f36a7bf96c09a5567f6f4a437f60f2921dad7504",
+          "32c7041e3c895f90884a2e35b8e40cded95a446f7a0248e242e19ee97962726a",
+          "3b11391f4e4d3d28da40f35fb971694d0afd1279e150e5f9e0e104ef33c0a245",
+          "535baaa2f78fe279f607d6b0592ac57ecd73947adfeab8752793ed4a80d8de22",
+          "fcffb449ee725e766218762eff521cdc427fc9a49b70bba515d84f0391e1a7e1",
+          "63ce512823cebd424ead330500ab4d1867b6e0246fa7adb707959541e12bd6a4",
+          "2a08e2dff8d03469b29e9bbafb0c1009741a31aaf54852b19231f870bcc8948a",
+          "7f0f0fa7bb7ef81564fd00ac6b5d1e33f4ae77ef9ce1101d8f22d3468444a6a6",
+          "e7ee711095a40b9d420f4f485a0f9b445c276e352009f97cbea20189bbdd992e",
+          "dee323f9bbe29be6e6df23517cbce05ddd185d1b38e97a7e77e58830cee27d2a",
+          "c6ee137b72bd4e37a53d9e3fe0bfae333deeea2a46a1a73529df16c3fb17ca4f"
+        ],
+        "constraint": ">=1.0.0, <2.0.0",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "git",
+          "url": "https://github.com/leafo/lapis.git",
+          "ref": "v1.20.0"
+        },
+        "hashes": {
+          "rockspec": "sha256-YMA1vMpv4ZGiF9Jj6/414s/bM6QkIRWfH9T2gLKf+XM=",
+          "source": "sha256-7EM9/Gj7t0a//ptP1GRNP4/2zBCNx0yhLf5gTDsqY9Y="
+        }
+      },
+      "2a08e2dff8d03469b29e9bbafb0c1009741a31aaf54852b19231f870bcc8948a": {
+        "name": "luaossl",
+        "version": "20260910-0",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "url",
+          "url": "https://github.com/wahern/luaossl/archive/rel-20260910.zip"
+        },
+        "hashes": {
+          "rockspec": "sha256-T5JoNU2G0RfK+E1Yuyb22b+JUJCkizB2tiMnGe7kwyA=",
+          "source": "sha256-HQ2kIC9XIybMNHRPsJIWt67NElzoYfVPXBnqcznuQ7U="
+        }
+      },
+      "32a93b8cbdb2b0d3d43e8f64f36a7bf96c09a5567f6f4a437f60f2921dad7504": {
+        "name": "argparse",
+        "version": "0.7.2-1",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "url",
+          "url": "https://github.com/luarocks/argparse/archive/0.7.2.zip"
+        },
+        "hashes": {
+          "rockspec": "sha256-6kvjNxLfLvsp/gU92MZgsTIL6uQJdyz+0ikZSv+M56s=",
+          "source": "sha256-THyQkTZuPYoDjEoqpgsh39RVqz2wFzkME9N5WAGpTnc="
+        }
+      },
+      "32c7041e3c895f90884a2e35b8e40cded95a446f7a0248e242e19ee97962726a": {
+        "name": "date",
+        "version": "2.2.1-2",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "git",
+          "url": "https://github.com/Tieske/date.git",
+          "ref": "version_2.2.1"
+        },
+        "hashes": {
+          "rockspec": "sha256-irEn/PoSZXgp1BXf3Qw6VtEDnFjE3hjX51M22IxOhkg=",
+          "source": "sha256-P+blk1/M8hc9rWkF4UTDEoRZQPUY3XNmgXuF9Pes2KI="
+        }
+      },
+      "3b11391f4e4d3d28da40f35fb971694d0afd1279e150e5f9e0e104ef33c0a245": {
+        "name": "etlua",
+        "version": "1.3.0-1",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "git",
+          "url": "https://github.com/leafo/etlua.git",
+          "ref": "v1.3.0"
+        },
+        "hashes": {
+          "rockspec": "sha256-jqXOGBNaHPBF4roarFbr3UpmqVrCxpaGluQKe+6KKL0=",
+          "source": "sha256-CVCNeivP6tefUMseoZjiO5wMYBEPNWMy2+0KnmEIuT0="
+        }
+      },
+      "535baaa2f78fe279f607d6b0592ac57ecd73947adfeab8752793ed4a80d8de22": {
+        "name": "loadkit",
+        "version": "1.1.0-1",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "git",
+          "url": "https://github.com/leafo/loadkit.git",
+          "ref": "v1.1.0"
+        },
+        "hashes": {
+          "rockspec": "sha256-VATsTK1iNR41wZbuh4EKs5d0BbfZT+mo3F9kkGAH3SE=",
+          "source": "sha256-fw+aoP9+yDpme4qXupE07cV1QGZjb2aU7IOHapG+ihU="
+        }
+      },
+      "63ce512823cebd424ead330500ab4d1867b6e0246fa7adb707959541e12bd6a4": {
+        "name": "lua-cjson",
+        "version": "2.1.0.10-1",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "git",
+          "url": "https://github.com/openresty/lua-cjson",
+          "ref": "2.1.0.10"
+        },
+        "hashes": {
+          "rockspec": "sha256-r+WGLILja827kVC0giYvUXOmvQeQhRb9bJN0cXA+Vxc=",
+          "source": "sha256-6m8cNI4TM3lzoh47CiohpQW4Lq0OTVR0fK+e087WDQ4="
+        }
+      },
+      "7f0f0fa7bb7ef81564fd00ac6b5d1e33f4ae77ef9ce1101d8f22d3468444a6a6": {
+        "name": "luasocket",
+        "version": "3.1.0-1",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "git",
+          "url": "https://github.com/lunarmodules/luasocket.git",
+          "ref": "v3.1.0"
+        },
+        "hashes": {
+          "rockspec": "sha256-mXT3Lir9tgvg8dZCdYkDr5jDB4oeqZ/ykU98z8o46XE=",
+          "source": "sha256-sKSzCrQpS+9reN9IZ4wkh4dB50wiIfA87xN4u1lyHo4="
+        }
+      },
+      "b9d0b140ba962afd93c47978b5957bd798d3942533e9976e0edca849b9c9da59": {
+        "name": "ansicolors",
+        "version": "1.0.2-3",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "url",
+          "url": "https://github.com/kikito/ansicolors.lua/archive/v1.0.2.tar.gz"
+        },
+        "hashes": {
+          "rockspec": "sha256-u2gU71mwvnVNz0YaqtJ3rhWB7KGNe5PKoI2W3rowyac=",
+          "source": "sha256-+nakZcLg00L21aHUTGO9OYBT8gb0HHtTVrVRaU+JnWQ="
+        }
+      },
+      "c6ee137b72bd4e37a53d9e3fe0bfae333deeea2a46a1a73529df16c3fb17ca4f": {
+        "name": "etlua",
+        "version": "1.3.0-1",
+        "constraint": ">=1.0.0, <2.0.0",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "git",
+          "url": "https://github.com/leafo/etlua.git",
+          "ref": "v1.3.0"
+        },
+        "hashes": {
+          "rockspec": "sha256-jqXOGBNaHPBF4roarFbr3UpmqVrCxpaGluQKe+6KKL0=",
+          "source": "sha256-CVCNeivP6tefUMseoZjiO5wMYBEPNWMy2+0KnmEIuT0="
+        }
+      },
+      "dee323f9bbe29be6e6df23517cbce05ddd185d1b38e97a7e77e58830cee27d2a": {
+        "name": "ansicolors",
+        "version": "1.0.2-3",
+        "constraint": ">=1.0.0, <2.0.0",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "url",
+          "url": "https://github.com/kikito/ansicolors.lua/archive/v1.0.2.tar.gz"
+        },
+        "hashes": {
+          "rockspec": "sha256-u2gU71mwvnVNz0YaqtJ3rhWB7KGNe5PKoI2W3rowyac=",
+          "source": "sha256-+nakZcLg00L21aHUTGO9OYBT8gb0HHtTVrVRaU+JnWQ="
+        }
+      },
+      "e7ee711095a40b9d420f4f485a0f9b445c276e352009f97cbea20189bbdd992e": {
+        "name": "pgmoon",
+        "version": "1.18.0-1",
+        "dependencies": [
+          "fcffb449ee725e766218762eff521cdc427fc9a49b70bba515d84f0391e1a7e1"
+        ],
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "git",
+          "url": "https://github.com/leafo/pgmoon.git",
+          "ref": "v1.18.0"
+        },
+        "hashes": {
+          "rockspec": "sha256-fQzygYSiZCFVXlg6nTF59eRqSYHVi1M0L6ZBdGCE6vQ=",
+          "source": "sha256-PofIvPRLtgTP8mNsatBLz6RjS2zxEDetoSfPo+qix9c="
+        }
+      },
+      "edfa2c6f28cfb71a652b7463ac39bd0ca8320c30bb5dbb142caefbd9e872b69d": {
+        "name": "lsqlite3",
+        "version": "0.9.7-1",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "url",
+          "url": "https://lua.sqlite.org/home/zip/lsqlite3_v097.zip?uuid=v0.9.7"
+        },
+        "hashes": {
+          "rockspec": "sha256-V8CTm2t2YkCER4LoA6cjFp/tfspc87Y3EV7JN/JX+ks=",
+          "source": "sha256-3mkGEeJI2s7r6F/+ypmJmg+9rJK5G9ft4R2sZuspCpo="
+        }
+      },
+      "fcffb449ee725e766218762eff521cdc427fc9a49b70bba515d84f0391e1a7e1": {
+        "name": "lpeg",
+        "version": "1.1.0-2",
+        "source": "luarocks_rockspec+https://luarocks.org/",
+        "source_url": {
+          "type": "url",
+          "url": "https://www.inf.puc-rio.br/~roberto/lpeg/lpeg-1.1.0.tar.gz"
+        },
+        "hashes": {
+          "rockspec": "sha256-RCmG2ljJgEOWkp3Rsmty33/7a4qqLfpc0IhOHLq2Cz0=",
+          "source": "sha256-SxVdZ9IkbB/6ete8RmweqJm7xA/vAlfMnAPOy67UNSo="
+        }
+      }
+    },
+    "entrypoints": {
+      "ansicolors": "dee323f9bbe29be6e6df23517cbce05ddd185d1b38e97a7e77e58830cee27d2a",
+      "argparse": "32a93b8cbdb2b0d3d43e8f64f36a7bf96c09a5567f6f4a437f60f2921dad7504",
+      "date": "32c7041e3c895f90884a2e35b8e40cded95a446f7a0248e242e19ee97962726a",
+      "etlua": "c6ee137b72bd4e37a53d9e3fe0bfae333deeea2a46a1a73529df16c3fb17ca4f",
+      "lapis": "223430f8e3418afd3c4477d891243b470d50d5539e5dcc26c6cf5c5d1fa496ff",
+      "loadkit": "535baaa2f78fe279f607d6b0592ac57ecd73947adfeab8752793ed4a80d8de22",
+      "lpeg": "fcffb449ee725e766218762eff521cdc427fc9a49b70bba515d84f0391e1a7e1",
+      "lsqlite3": "edfa2c6f28cfb71a652b7463ac39bd0ca8320c30bb5dbb142caefbd9e872b69d",
+      "lua-cjson": "63ce512823cebd424ead330500ab4d1867b6e0246fa7adb707959541e12bd6a4",
+      "luaossl": "2a08e2dff8d03469b29e9bbafb0c1009741a31aaf54852b19231f870bcc8948a",
+      "luasocket": "7f0f0fa7bb7ef81564fd00ac6b5d1e33f4ae77ef9ce1101d8f22d3468444a6a6",
+      "pgmoon": "e7ee711095a40b9d420f4f485a0f9b445c276e352009f97cbea20189bbdd992e"
+    }
+  }
+}
