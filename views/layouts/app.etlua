@@ -39,7 +39,7 @@
       <% if nav_page ~= 'dashboard' then %>
       <header class="topbar"><div class="topbar-title"><span class="eyebrow">Tsukimi / coleção pessoal</span><h1><%= page_title or "Biblioteca" %></h1></div><div class="top-actions"><a class="btn primary-pill" href="/library/new"><span aria-hidden="true">＋</span> Adicionar mídia</a></div></header>
       <% end %>
-      <div class="page page-content"><%= self:content_for("inner") %></div>
+      <div class="page page-content"><%- self:content_for("inner") %></div>
       <footer class="app-footer moon-footer"><span class="moon-footer-quote"><i>✿</i> Até a próxima lua cheia...</span><div class="moon-phases" aria-hidden="true"><span class="phase p-waning-c"></span><span class="phase p-last-q"></span><span class="phase p-waning-g"></span><span class="phase p-full"></span><span class="phase p-waxing-g"></span><span class="phase p-first-q"></span><span class="phase p-waxing-c"></span></div></footer>
     </main>
   </div>
