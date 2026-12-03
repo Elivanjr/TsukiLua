@@ -2995,3 +2995,7 @@ body[class^="page-"], .page-content { color: var(--ink); }
 .nocturne-hero .dashboard-rule span { top:-11px; padding:0 10px; background:#121536; color:#c89ef2; font-size:13px; }
 /* Capa carregada: some o ideograma 月 de placeholder. */
 .cover-wrap[style*="background-image"] .cover-moon { display: none; }
+
+/* Ícones PNG (static/icons) no lugar dos emojis de navegação e de painel. */
+.nav-icon img { width: 16px; height: 16px; display: block; margin: 0 auto; object-fit: contain; }
+.panel-icon { width: 22px; height: 22px; flex: none; object-fit: contain; }

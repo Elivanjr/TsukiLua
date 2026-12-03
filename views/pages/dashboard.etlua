@@ -16,7 +16,7 @@
     </section>
   </div>
   <aside class="dashboard-right-col">
-    <section class="glass-panel stat-summary-panel"><div class="panel-title"><span>📊</span><h3>Estatísticas</h3></div><div class="stat-hero-number"><strong><%= (stats or {}).total or 0 %></strong><span>itens no seu catálogo</span></div><div class="panel-divider"></div><div class="stat-month-row"><span>📅 Unidades registradas</span><b class="trend-up">+<%= (stats or {}).units or 0 %> ▲</b></div><div class="mini-bars" aria-hidden="true"><% for i = 1, 10 do %><span style="--h: <%= 24 + ((i * 17) % 68) %>%"></span><% end %></div><p class="panel-quote">Você está curiosa hoje! ✿</p></section>
+    <section class="glass-panel stat-summary-panel"><div class="panel-title"><img class="panel-icon" src="/static/icons/estatisticas.png" alt="" width="22" height="22"><h3>Estatísticas</h3></div><div class="stat-hero-number"><strong><%= (stats or {}).total or 0 %></strong><span>itens no seu catálogo</span></div><div class="panel-divider"></div><div class="stat-month-row"><span>📅 Unidades registradas</span><b class="trend-up">+<%= (stats or {}).units or 0 %> ▲</b></div><div class="mini-bars" aria-hidden="true"><% for i = 1, 10 do %><span style="--h: <%= 24 + ((i * 17) % 68) %>%"></span><% end %></div><p class="panel-quote">Você está curiosa hoje! ✿</p></section>
     <section class="glass-panel type-donut-panel">
       <div class="panel-title"><span>✦</span><h3>Por tipo</h3></div>
       <%

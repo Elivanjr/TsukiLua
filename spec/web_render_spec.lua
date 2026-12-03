@@ -54,3 +54,20 @@ describe("D10: templates recebem a URL da capa", function()
     assert.truthy(html:find("background-image", 1, true), "background-image ausente no detalhe")
   end)
 end)
+
+-- Ícones: a navegação usa PNGs de static/icons, não emojis.
+describe("ícones de navegação", function()
+  before_each(function() H.reset() end)
+
+  it("layout traz os cinco ícones PNG e nenhum emoji de navegação", function()
+    local ctx = H.bare_request({})
+    media.library(ctx)
+    local html = render.page(ctx, "pages.library", "layouts.app")
+    for _, nome in ipairs({ "dashboard", "biblioteca", "estatisticas", "tags", "configuracoes" }) do
+      assert.truthy(html:find('src="/static/icons/' .. nome .. '.png"', 1, true), "ícone ausente: " .. nome)
+    end
+    for _, emoji in ipairs({ "⌂", "📖", "📊", "🏷", "⚙" }) do
+      assert.is_nil(html:find(emoji, 1, true), "emoji ainda presente: " .. emoji)
+    end
+  end)
+end)

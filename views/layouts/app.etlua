@@ -28,11 +28,11 @@
         <small class="logo-kanji">— 月見 —</small>
       </a>
       <nav aria-label="Navegação principal">
-        <a class="<%= nav_page == 'dashboard' and 'active' or '' %>" href="/dashboard"><span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span></a>
-        <a class="<%= nav_page == 'library' and 'active' or '' %>" href="/library"><span class="nav-icon" aria-hidden="true">📖</span><span>Biblioteca</span></a>
-        <a class="<%= nav_page == 'statistics' and 'active' or '' %>" href="/statistics"><span class="nav-icon" aria-hidden="true">📊</span><span>Estatísticas</span></a>
-        <a class="<%= nav_page == 'tags' and 'active' or '' %>" href="/tags"><span class="nav-icon" aria-hidden="true">🏷</span><span>Tags</span></a>
-        <a class="<%= nav_page == 'settings' and 'active' or '' %>" href="/settings"><span class="nav-icon" aria-hidden="true">⚙</span><span>Configurações</span></a>
+        <a class="<%= nav_page == 'dashboard' and 'active' or '' %>" href="/dashboard"><span class="nav-icon" aria-hidden="true"><img src="/static/icons/dashboard.png" alt="" width="16" height="16"></span><span>Dashboard</span></a>
+        <a class="<%= nav_page == 'library' and 'active' or '' %>" href="/library"><span class="nav-icon" aria-hidden="true"><img src="/static/icons/biblioteca.png" alt="" width="16" height="16"></span><span>Biblioteca</span></a>
+        <a class="<%= nav_page == 'statistics' and 'active' or '' %>" href="/statistics"><span class="nav-icon" aria-hidden="true"><img src="/static/icons/estatisticas.png" alt="" width="16" height="16"></span><span>Estatísticas</span></a>
+        <a class="<%= nav_page == 'tags' and 'active' or '' %>" href="/tags"><span class="nav-icon" aria-hidden="true"><img src="/static/icons/tags.png" alt="" width="16" height="16"></span><span>Tags</span></a>
+        <a class="<%= nav_page == 'settings' and 'active' or '' %>" href="/settings"><span class="nav-icon" aria-hidden="true"><img src="/static/icons/configuracoes.png" alt="" width="16" height="16"></span><span>Configurações</span></a>
       </nav>
     </aside>
     <main class="workspace">
