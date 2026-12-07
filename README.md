@@ -59,30 +59,63 @@ Testes:
 
 ## Estrutura
 
-Dependências de camada: `web → application → domain`; `infra` implementa o que `application` usa. `domain` não depende de nada do projeto.
+Dependências de camada:
 
-    main.lua                      ponto de entrada: sobe o Turbo
-    tsukilua-0.1.0-1.rockspec      dependências (LuaRocks)
-    iniciaTsukiLua.sh             prepara, aplica migrations e sobe main.lua
-    database/migrations/          migrations numeradas, em SQL puro
-    database/                      migrations numeradas do SQLite
-    src/
-      domain/                     regras puras: validação de obra e catálogo de códigos
-      application/                casos de uso: biblioteca, ciclos, importações, backup, tags, estatísticas
-      infra/
-        db/                       driver SQLite (lsqlite3) e repositórios (só SQL)
-        covers.lua                adaptador de capas; integração local opcional
-        mal_xml.lua               parser XML do MyAnimeList
-      web/
-        app.lua                   tabela de rotas e handler do Turbo
-        adapter.lua               converte contexto e resposta entre controllers e Turbo
-        csrf.lua                  token CSRF por dupla submissão
-        render.lua                templates Etlua e layout
-        controllers/              recebem requisições e chamam application
-        page.lua                  contexto comum das páginas
-        covers.lua                URL pública das capas
-        html.lua                  escape e url_encode
-    views/                        templates Etlua
-    static/                       CSS, JS e assets locais
-    spec/                         suíte de caracterização, regressões e e2e
-    data/                         banco SQLite local
+```text
+web → application → domain
+       ↓
+      infra
+```
+
+O domínio não depende de outras camadas. A infraestrutura implementa os recursos usados pela aplicação.
+
+### Entrada e configuração
+
+| Caminho | Função |
+| --- | --- |
+| `main.lua` | Ponto de entrada do servidor Turbo |
+| `iniciaTsukiLua.sh` | Setup, migrations e inicialização |
+| `.env.example` | Modelo de configuração local |
+| `tsukilua-0.1.0-1.rockspec` | Dependências LuaRocks |
+| `Dockerfile` | Imagem da aplicação |
+| `docker-compose.yml` | Execução com Docker |
+
+### Código da aplicação
+
+```text
+src/
+├── domain/                  regras puras e validações
+├── application/             casos de uso da biblioteca
+├── infra/
+│   ├── db/                  SQLite e repositórios
+│   ├── covers.lua           adaptador de capas
+│   └── mal_xml.lua          parser de XML do MyAnimeList
+└── web/
+    ├── controllers/         handlers HTTP
+    ├── app.lua              rotas e servidor Turbo
+    ├── adapter.lua          adaptação entre Turbo e controllers
+    ├── csrf.lua             proteção CSRF
+    ├── render.lua           renderização Etlua
+    ├── page.lua             contexto comum das páginas
+    ├── covers.lua           URLs públicas das capas
+    └── html.lua             escape e codificação de URLs
+```
+
+### Interface e dados
+
+| Diretório | Conteúdo |
+| --- | --- |
+| `views/` | Templates Etlua |
+| `static/` | CSS, JavaScript, ícones e imagens |
+| `database/migrations/` | Migrations SQL numeradas |
+| `data/` | Banco SQLite local, ignorado pelo Git |
+| `static/covers/` | Capas locais, montadas como volume no Docker |
+
+### Ambiente local e testes
+
+| Caminho | Função |
+| --- | --- |
+| `local/` | Integrações pessoais ignoradas pelo Git |
+| `docker/` | Adaptadores exclusivos do container |
+| `spec/` | Testes unitários, regressões e E2E |
+| `image1.png` | Imagem de apresentação do projeto |
