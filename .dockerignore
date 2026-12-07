@@ -1,0 +1,15 @@
+.git
+.gitignore
+.aws
+.agents
+.codex
+data/*.db
+logs
+lua_modules
+static/covers/cache
+static/covers
+src/infra/covers.lua
+local
+spec
+*.zip
+*.bak
