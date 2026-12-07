@@ -11,7 +11,7 @@ local H = {}
 
 local TABLES = { "media_tag", "media_genre", "external_identifier", "consumption_cycle", "media", "tag" }
 
--- Cria o schema uma única vez por execução (equivale ao db_migrate.sh).
+-- Cria o schema uma única vez por execução (equivale ao iniciaTsukiLua.sh --migrate).
 if not H.initialized then
   os.remove(path)
   local conn = assert(sqlite3.open(path))

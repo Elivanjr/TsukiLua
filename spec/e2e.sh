@@ -11,7 +11,7 @@ DB="/tmp/tsukilua_e2e_test.db"
 JAR="$(mktemp)"
 LOG="$(mktemp)"
 rm -f "$DB"
-TSUKILUA_DB_PATH="$DB" ./db_migrate.sh >/dev/null || { echo "FALHA: migrations"; exit 1; }
+TSUKILUA_DB_PATH="$DB" ./iniciaTsukiLua.sh --migrate >/dev/null || { echo "FALHA: migrations"; exit 1; }
 TSUKILUA_DB_PATH="$DB" TSUKILUA_PORT="$PORT" luajit main.lua >"$LOG" 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null; rm -f "$JAR" "$DB"' EXIT
@@ -22,7 +22,7 @@ for _ in $(seq 1 20); do
   if ! kill -0 "$PID" 2>/dev/null; then
     echo "FALHA: o servidor não subiu. Saída do processo:"
     sed 's/^/  /' "$LOG"
-    echo "Dica: rode ./setup.sh (dependências) e confira o Turbo (sudo luarocks --lua-version=5.1 install turbo)."
+    echo "Dica: rode ./iniciaTsukiLua.sh --setup (dependências) e confira o Turbo (sudo luarocks --lua-version=5.1 install turbo)."
     exit 1
   fi
   sleep 0.3
