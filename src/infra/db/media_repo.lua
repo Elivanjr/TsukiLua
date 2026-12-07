@@ -100,7 +100,7 @@ function M.recent_rows(limit)
 end
 
 function M.in_progress_rows(limit)
-  return db.query("SELECT " .. M.COLUMNS .. " FROM media WHERE archived_at IS NULL AND library_status IN ('IN_PROGRESS','ON_HOLD') ORDER BY id DESC LIMIT ?", limit)
+  return db.query("SELECT " .. M.COLUMNS .. " FROM media WHERE archived_at IS NULL AND library_status IN ('IN_PROGRESS','ON_HOLD') ORDER BY RANDOM() LIMIT ?", limit)
 end
 
 -- Apaga a obra e seus vínculos. Deve rodar dentro de M.transaction.

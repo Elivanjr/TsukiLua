@@ -811,6 +811,7 @@
   padding: 1px 5px;
 }
 .media-grid {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 25px 18px;
@@ -2577,6 +2578,12 @@ button.btn { font-family: "DM Sans", sans-serif; }
 
 /* Filtros da biblioteca */
 .filterbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 22px; }
+.page-library .page-content,
+.page-library .media-grid,
+.page-library .filterbar {
+  width: 100%;
+  box-sizing: border-box;
+}
 .search-field {
   flex: 1 1 260px;
   display: flex;
@@ -2588,6 +2595,10 @@ button.btn { font-family: "DM Sans", sans-serif; }
   border-radius: 10px;
   background: var(--surface);
   color: var(--faint);
+}
+.select-field {
+  flex: 0 1 160px;
+  min-width: 0;
 }
 .search-field input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); outline: none; }
 .select-field select,
@@ -2604,7 +2615,11 @@ button.btn { font-family: "DM Sans", sans-serif; }
 .select-field select, .filterbar select { width: auto; }
 .inline-form input { min-width: 200px; min-height: 34px; padding: 6px 10px; }
 .field textarea { resize: vertical; }
-.filterbar .btn { min-height: 40px; }
+.filterbar .btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  white-space: nowrap;
+}
 .pagination { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 30px 0 0; color: var(--muted); }
 
 /* Capas: sem imagens remotas, cada tipo ganha uma cor do protótipo */
