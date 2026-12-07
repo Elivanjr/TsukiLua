@@ -6,6 +6,21 @@ Catálogo pessoal local de mídias. Uma instalação, um usuário, dados no pró
 
 Stack: Lua (LuaJIT), Turbo (servidor HTTP), Etlua (templates), SQLite (`lsqlite3`). Dependências via LuaRocks, declaradas no rockspec. Sem OpenResty, sem Lux.
 
+## Tecnologias
+
+| Tecnologia | Função |
+| --- | --- |
+| LuaJIT | Linguagem e runtime principal da aplicação |
+| Turbo.lua | Servidor HTTP e loop de eventos |
+| Etlua | Renderização dos templates HTML |
+| SQLite | Banco de dados local |
+| `lsqlite3` | Acesso ao SQLite a partir do Lua |
+| LuaRocks | Gerenciamento das dependências Lua |
+| Bash | Scripts de setup, migrations e inicialização |
+| Docker | Empacotamento da aplicação |
+| Docker Compose | Execução do container e persistência dos volumes |
+| HTML, CSS e JavaScript | Interface web |
+
 ## Preparação
 
 Pré-requisitos no Arch/CachyOS:
